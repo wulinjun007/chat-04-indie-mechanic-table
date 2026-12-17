@@ -1,0 +1,173 @@
+{
+ "passed": 32,
+ "total": 32,
+ "results": [
+  {
+   "name": "36 个机制、7 个家族、符号不重复",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "每条规则引用的机制都存在",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "每个家族都有机制",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "永久死亡 + 长局 报未化解冲突",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "加「失败保留部分进度」后冲突标为已化解且分数上升",
+   "pass": true,
+   "info": [
+    38,
+    60
+   ]
+  },
+  {
+   "name": "推运的 RNG 抱怨被「保底」化解",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "选全标准配方提示缺乏新颖性（且只提示一次）",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "空选择评分为 0",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "评分在 0–100",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "随机配方同种子可复现",
+   "pass": true,
+   "info": "Tr·Cp·Gx·Id"
+  },
+  {
+   "name": "随机配方每家族最多 2 个",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "随机配方按需求约束",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "链接编码可往返，非法符号被过滤",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "简报含核心循环与试玩问题",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "周期表渲染 36 个元素",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "选中后公式显示 Pd·Lg",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "结果面板显示未化解冲突",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "地址栏哈希同步",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "加 Kp 后冲突显示已化解",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "再点一次取消选中",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "超过 6 个时拒绝并提示",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "导出简报 .md 含配方名与 6 个机制",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "导出 JSON 可解析且含评分",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "收藏刷新后仍在",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "刷新后由哈希恢复配方",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "清空后无选中",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "点标准配方出现缺乏新颖性提示",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "随机配方（需求=故事意义）生成且覆盖该需求",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "按需求高亮会淡化无关元素",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "删除收藏",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "3 张 AI 插图都已加载",
+   "pass": true,
+   "info": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "页面无脚本错误",
+   "pass": true,
+   "info": []
+  }
+ ]
+}
