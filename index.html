@@ -3,809 +3,571 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>机制周期表 · 独立游戏通用机制与原创组合</title>
-<meta name="description" content="36 个抽象游戏机制排成周期表，选几个就能看到需求覆盖、协同、冲突和玩家可能的抱怨，并导出一页设计简报。">
+<title>机制周期表 · 独立游戏机制图谱与配方工作台</title>
+<meta name="description" content="36 个抽象游戏机制、7 个家族，像翻幻灯片一样挑出核心玩法。实时查看需求覆盖、协同、冲突与玩家抱怨，并导出设计简报。">
+<meta name="theme-color" content="#09090b">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="机制周期表 · 把好玩的点子，拼成一套机制">
+<meta property="og:description" content="36 个通用机制，7 个家族。挑 1–6 个，马上看到协同、冲突与玩家可能在哪里离开。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wulinjun007.github.io/chat-04-indie-mechanic-table/">
+<meta property="og:image" content="https://wulinjun007.github.io/chat-04-indie-mechanic-table/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#tool">跳到周期表</a>
-<header class="top">
-  <div class="plate-no">挂图 No.04</div>
-  <h1><span class="big">机制周期表</span><span class="en">PERIODIC TABLE OF INDIE GAME MECHANICS</span></h1>
-  <p class="lead">36 个通用机制，7 个家族。挑 1–6 个拼成一个「化合物」，看它覆盖哪些玩家需求、哪里会起冲突、玩家可能抱怨什么。</p>
-  <nav class="toc" aria-label="目录"><a href="#tool">周期表</a><a href="#s01">01 方案</a><a href="#s02">02 AI 思维</a><a href="#s03">03 仓库</a><a href="#s04">04 第一性</a><a href="#s06">06 放大</a><a href="#s07">07 风险</a><a href="#s08">08 模型</a><a href="#s09">09 去 AI 味</a><a href="#verify">10 验证</a></nav>
-</header>
-<main>
-<section id="tool" class="tool" aria-label="机制周期表工具">
-  <div class="tool-grid">
-    <div class="left">
-      <div class="controls">
-        <label>按需求高亮<select id="need-filter"></select></label>
-        <label>随机个数<select id="rand-size"><option>3</option><option selected>4</option><option>5</option></select></label>
-        <button type="button" id="btn-rand">随机配方</button>
-        <button type="button" id="btn-clear" class="ghost">清空</button>
-      </div>
-      <p class="swipe" aria-hidden="true">← 左右滑动，看全部 7 个家族 →</p>
-      <div id="ptable" class="ptable" tabindex="0" aria-label="机制周期表，可横向滚动"></div>
-      <p class="tpls">标准配方（用来对照，选全了会提示缺乏新颖性）：<button type="button" class="tpl" data-set="Rn,Dr,Mt,Pd">构筑类 roguelite</button><button type="button" class="tpl" data-set="Wv,Bn,Rc,Sh">幸存者类</button><button type="button" class="tpl" data-set="Dy,Bf,Ba,Cl">田园生活模拟</button><button type="button" class="tpl" data-set="Gx,Tm,Cp,Tr">类银河战士</button></p>
+<a class="skip" href="#atlas">跳到机制图谱</a>
+<svg id="icon-sprite" class="sprite" aria-hidden="true" focusable="false"></svg>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <div class="sidebar-head">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><rect x="3" y="3" width="13" height="13" rx="4" fill="#ff7a66"/><rect x="20" y="3" width="13" height="13" rx="4" fill="#5eead4"/><rect x="3" y="20" width="13" height="13" rx="4" fill="#f5c451"/><rect x="20" y="20" width="13" height="13" rx="4" fill="#c4b5fd"/><circle cx="26.5" cy="9.5" r="2.4" fill="#09090b"/><circle cx="9.5" cy="26.5" r="2.4" fill="#09090b"/></svg>
+        </span>
+        <span class="brand-text"><strong>机制周期表</strong><small>MECHANIC ATLAS</small></span>
+      </a>
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="关闭导航">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <div class="right">
-      <div class="compound">
-        <div class="formula" id="formula" aria-live="polite"></div>
-        <div class="meter" aria-label="评分"><span id="score">—</span><small>/100</small></div>
+
+    <nav class="side-nav" aria-label="页面分区">
+      <a class="side-link is-active" href="#top" data-spy="top">
+        <span class="side-art side-art-gallery" aria-hidden="true">
+          <svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sg1" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff7a66"/><stop offset="1" stop-color="#ffb366"/></linearGradient><linearGradient id="sg2" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+            <rect width="200" height="64" fill="#17171b"/>
+            <rect x="14" y="12" width="52" height="40" rx="8" fill="url(#sg1)" transform="rotate(-5 40 32)"/>
+            <rect x="74" y="10" width="52" height="40" rx="8" fill="url(#sg2)" transform="rotate(3 100 30)"/>
+            <rect x="134" y="14" width="52" height="40" rx="8" fill="#2a2a31" transform="rotate(-2 160 34)"/>
+            <circle cx="100" cy="30" r="7" fill="#0b0b0d" fill-opacity=".5"/>
+            <circle cx="160" cy="32" r="7" fill="#f5c451" fill-opacity=".85"/>
+          </svg>
+        </span>
+        <span class="side-label"><strong>概览</strong><small>Gallery · 今日示例</small></span>
+        <svg class="side-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="side-link" href="#atlas" data-spy="atlas">
+        <span class="side-art side-art-atlas" aria-hidden="true">
+          <svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice">
+            <rect width="200" height="64" fill="#121216"/>
+            <g opacity=".95">
+              <rect x="16" y="12" width="18" height="16" rx="4" fill="#ff7a66"/><rect x="38" y="12" width="18" height="16" rx="4" fill="#ff7a66" opacity=".55"/><rect x="60" y="12" width="18" height="16" rx="4" fill="#5eead4"/>
+              <rect x="82" y="12" width="18" height="16" rx="4" fill="#f5c451"/><rect x="104" y="12" width="18" height="16" rx="4" fill="#a3e635"/><rect x="126" y="12" width="18" height="16" rx="4" fill="#ffab66"/><rect x="148" y="12" width="18" height="16" rx="4" fill="#c4b5fd"/>
+              <rect x="16" y="36" width="18" height="16" rx="4" fill="#ff7a66" opacity=".55"/><rect x="38" y="36" width="18" height="16" rx="4" fill="#5eead4"/><rect x="60" y="36" width="18" height="16" rx="4" fill="#f5c451" opacity=".55"/>
+              <rect x="82" y="36" width="18" height="16" rx="4" fill="#a3e635"/><rect x="104" y="36" width="18" height="16" rx="4" fill="#ffab66"/><rect x="126" y="36" width="18" height="16" rx="4" fill="#c4b5fd" opacity=".55"/>
+            </g>
+          </svg>
+        </span>
+        <span class="side-label"><strong>机制图谱</strong><small>36 个机制 · 7 个家族</small></span>
+        <svg class="side-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="side-link" href="#studio" data-spy="studio">
+        <span class="side-art side-art-studio" aria-hidden="true">
+          <svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice">
+            <defs><radialGradient id="sg3" cx=".5" cy=".5" r=".6"><stop stop-color="#5eead4" stop-opacity=".45"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient></defs>
+            <rect width="200" height="64" fill="#121216"/>
+            <circle cx="100" cy="32" r="42" fill="url(#sg3)"/>
+            <circle cx="100" cy="32" r="18" fill="none" stroke="#3b3b44" stroke-width="1"/>
+            <path d="M100 14a18 18 0 0 1 15.6 9" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="56" cy="22" r="8" fill="#ff7a66"/><circle cx="144" cy="20" r="7" fill="#5eead4"/><circle cx="150" cy="46" r="8" fill="#f5c451"/><circle cx="58" cy="48" r="7" fill="#c4b5fd"/>
+            <path d="M64 26l18 4M136 24l-16 5M142 42l-18-5M64 44l17-7" stroke="#5b5b66" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="100" cy="32" r="5" fill="#f5f5f7"/>
+          </svg>
+        </span>
+        <span class="side-label"><strong>配方工作台</strong><small>实时化合物与导出</small></span>
+        <svg class="side-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="side-link" href="#world" data-spy="world">
+        <span class="side-art side-art-world" aria-hidden="true">
+          <svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sg4" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#1d2a4a"/><stop offset="1" stop-color="#121216"/></linearGradient></defs>
+            <rect width="200" height="64" fill="url(#sg4)"/>
+            <circle cx="100" cy="32" r="23" fill="none" stroke="#7da7ff" stroke-width="1.5"/>
+            <ellipse cx="100" cy="32" rx="10" ry="23" fill="none" stroke="#7da7ff" stroke-width="1.2" opacity=".65"/>
+            <path d="M77 32h46M81 21h38M81 43h38" stroke="#7da7ff" stroke-width="1.2" opacity=".55"/>
+            <circle cx="44" cy="20" r="4" fill="#f5c451"/><circle cx="158" cy="42" r="5" fill="#ff7a66"/><path d="M48 21c14-6 30-6 43 3M126 39c10-2 20-1 28 2" stroke="#5b6f9e" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+          </svg>
+        </span>
+        <span class="side-label"><strong>世界图谱</strong><small>GitHub 项目 · 全球灵感</small></span>
+        <svg class="side-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="side-link" href="#lab" data-spy="lab">
+        <span class="side-art side-art-lab" aria-hidden="true">
+          <svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice">
+            <rect width="200" height="64" fill="#121216"/>
+            <g opacity=".9">
+              <rect x="30" y="38" width="16" height="18" rx="4" fill="#3a3a43"/><rect x="52" y="30" width="16" height="26" rx="4" fill="#3a3a43"/><rect x="74" y="22" width="16" height="34" rx="4" fill="#5eead4"/>
+              <rect x="108" y="40" width="16" height="16" rx="4" fill="#3a3a43"/><rect x="130" y="26" width="16" height="30" rx="4" fill="#5eead4"/><rect x="152" y="14" width="16" height="42" rx="4" fill="#a3e635"/>
+            </g>
+            <path d="M36 30l42-16 42 18 42-18" fill="none" stroke="#f5c451" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          </svg>
+        </span>
+        <span class="side-label"><strong>验证室</strong><small>模拟数据 · 使用边界</small></span>
+        <svg class="side-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </nav>
+
+    <div class="side-note">
+      <div class="side-note-title"><span class="spark-dot"></span>适合什么时候用</div>
+      <p>开题或 game jam 的第一个小时：先拼出核心循环，再把明显的坑排掉。</p>
+      <div class="side-stats">
+        <div><b>36</b><span>机制</span></div>
+        <div><b>20</b><span>规则</span></div>
+        <div><b>0</b><span>外链依赖</span></div>
       </div>
-      <p id="msg" class="msg" role="status"></p>
-      <div id="result" class="result" aria-live="polite"></div>
-      <div class="actions">
-        <label class="grow">配方名<input id="title" placeholder="给这个配方起个名字"></label>
-        <button type="button" id="btn-md">导出简报 .md</button><button type="button" id="btn-json">导出 .json</button><button type="button" id="btn-link" class="ghost">复制链接</button><button type="button" id="btn-save" class="ghost">收藏</button>
-      </div>
-      <h4 class="savedh">本机收藏</h4><ul id="saved" class="saved"></ul>
     </div>
-  </div>
-</section>
-<section class="gallery" aria-label="插图">
-  <figure><img data-img="hero" alt="插图：复古实验室挂图样式的机制图标方阵（AI 生成）" width="960" height="270"><figcaption>挂图 A　机制图标方阵（<span class="ai">AI 生成</span>）</figcaption></figure>
-  <figure><img data-img="combo" alt="插图：骰子、循环箭头、爱心三块方砖用粗线连成分子（AI 生成）" width="960" height="720"><figcaption>挂图 B　三元素化合物示意（<span class="ai">AI 生成</span>）</figcaption></figure>
-  <figure><img data-img="bench" alt="插图：桌游设计工作台，纸卡、木块和软木板（AI 生成）" width="960" height="720"><figcaption>挂图 C　纸面原型工作台（<span class="ai">AI 生成</span>）</figcaption></figure>
-</section>
-<article class="doc">
-<blockquote>
-<p>来源对话：Grok「独立游戏机制研究与数据库构建」。用户要求研究 100 款独立游戏并抽象成机制组合数据库。Grok 回复里声称覆盖 100+ 款，但实际交付只描述了 10 个原型、15 个机制、10 类需求、5 个组合（附件 xlsx 本站拿不到）。本站不沿用「100 款」的说法：36 个机制和 20 条配对规则是编者按公开设计讨论抽象整理的（推断），不含任何游戏的素材、角色或完整设计。权重与阈值均为建议值。</p>
-</blockquote>
-<h2 id="s01">01 方案</h2>
-<h3>专家 4 问</h3>
-<ol>
-<li><strong>谁在什么时刻用？</strong> 独立开发者、game jam 参赛者、游戏设计学生，在开题 / 立项 / 写设计文档的第一个小时用：先拼出一个「机制配方」，再提前看到玩家会抱怨什么。</li>
-<li><strong>「100 款」是必要条件吗？</strong> 不是。对话的实际交付只有 10 个原型。对原创设计真正有用的是机制之间的关系：哪两个互相放大、哪两个互相打架、哪个能化解哪种抱怨。本站把这些关系写成 20 条规则 + 7 类化解表，可以直接算。</li>
-<li><strong>最容易出事的地方？</strong> 一是抄：把某款游戏的完整设计换皮。本站只存抽象机制和参照「类型」，不存具体游戏的设计。二是配方化：大家都拼同一套。本站内置 4 个「标准配方」，选中全套会提示「缺乏新颖性」。</li>
-<li><strong>怎么知道规则靠不靠谱？</strong> 规则要能被模拟或试玩证伪。t3 用 boardgame.io 跑了「推运 ± 保底」各 500 局：加保底后零分局 3 → 0，平均爆牌 6.01 → 5.03 次，平均得分 26.25 → 32.80（纯模拟，数值为示例）。这支持「保底化解 RNG 抱怨」这条规则，但不能代表真实玩家感受。</li>
-</ol>
-<h3>重写后的需求（①–⑤）</h3>
-<p>① <strong>买家和触发点</strong>：独立开发者、game jam 参赛者、游戏设计课程师生。触发点是「要在很短时间里定下核心玩法」。（推断）</p>
-<p>② <strong>MVP</strong>：本站。36 个机制按 7 个家族排成周期表；选 1–6 个得到「化合物」：需求覆盖、协同、冲突、可能的抱怨及是否已化解、缺口、评分、单局时长；随机配方（可按需求约束、可保留已选）；导出一页 Markdown 设计简报或 JSON；链接分享、本机收藏。</p>
-<p>③ <strong>定价阶梯（建议值）</strong>：网页免费；¥29 扩展包（100 条规则 + 可打印的机制卡）；¥199 game jam 工作坊套件（卡牌 + 引导流程）；¥2,000 / 次 立项机制评审。全部是建议值，未经市场验证。</p>
-<p>④ <strong>7 天验证</strong>：D1–2 由你本人在 2 个 game jam / 独立游戏社群发链接；D3 收集 10 个用户导出的配方；D4 挑 3 个做纸面原型；D5–6 用简报里的 3 个试玩问题记录结果，回头修规则；D7 看是否有人主动问扩展包。阈值（建议值）：10 个使用者里 ≥ 2 人问购买再继续。</p>
-<p>⑤ <strong>标题、展示结构、风险</strong>：标题「机制周期表」；首屏就是周期表和结果面板；最大风险是规则只是编者经验——每条规则都公开在 lib/mech-core.js 里，欢迎改。</p>
-<h2 id="s02">02 年薪四档的 AI 思维（推断）</h2>
-<table>
-<thead>
-<tr>
-<th>档位</th>
-<th>怎么用 AI 做这件事</th>
-<th>评估闭环</th>
-<th>对抗检查</th>
-<th>目标函数</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>30–80w</td>
-<td>让 AI 列出 100 款游戏的机制</td>
-<td>人工看是否通顺</td>
-<td>问「这条出处在哪」</td>
-<td>条目数</td>
-</tr>
-<tr>
-<td>100–300w</td>
-<td>先定机制词表和关系类型，AI 只往结构里填，规则可执行</td>
-<td>每条规则配一个模拟或纸面试玩</td>
-<td>让另一个模型专门找「反例游戏」推翻规则</td>
-<td>被试玩证实的规则数</td>
-</tr>
-<tr>
-<td>500w–千万</td>
-<td>规则库接自动模拟（boardgame.io / OpenSpiel），生成配方后自动跑平衡测试</td>
-<td>上线游戏的留存与评论回流，校正规则权重</td>
-<td>刻意构造高分但不好玩的配方，查评分函数漏洞</td>
-<td>配方 → 原型 → 留存的命中率</td>
-</tr>
-<tr>
-<td>上亿</td>
-<td>行业级机制本体（类似 Ludii 的 ludeme），工具链都讲同一种语言</td>
-<td>跨工作室共享试玩数据</td>
-<td>版权与同质化审计</td>
-<td>行业原创度（推断，难量化）</td>
-</tr>
-</tbody>
-</table>
-<h2 id="s03">03 GitHub 仓库调研</h2>
-<p>核验方式：cursor-github connector 读取 getRepository / listCommits；许可证为 NOASSERTION 的另读 LICENSE 原文。调用包在 flock /tmp/sidebiz-github.lock 内串行、间隔 ≥1.1 s。核验时间 2026-12-17 下午（上海时间，精确时刻见 samples/raw-info.json 的 queriedAt，UTC）。</p>
-<p>评分：业务适配 40 / 协同 30 / 追踪恢复 20 / 维护许可 10。</p>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>仓库</th>
-<th>★</th>
-<th>许可</th>
-<th>最新提交</th>
-<th>适配</th>
-<th>协同</th>
-<th>追踪</th>
-<th>维护</th>
-<th>总分</th>
-<th>状态</th>
-<th>可借机制</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><a href="https://github.com/boardgameio/boardgame.io">boardgameio/boardgame.io</a></td>
-<td>12,513</td>
-<td>MIT</td>
-<td>47adef2 2026-10-26</td>
-<td>30</td>
-<td>24</td>
-<td>16</td>
-<td>8</td>
-<td><strong>78</strong></td>
-<td>实测通过</td>
-<td>规则写成纯函数 moves + endIf，可无界面批量模拟</td>
-<td>t3：推运 ± 保底各 500 局，全部正常结束</td>
-</tr>
-<tr>
-<td>2</td>
-<td><a href="https://github.com/ncase/loopy">ncase/loopy</a></td>
-<td>1,800</td>
-<td>CC0-1.0</td>
-<td>2d8e13f 2019-04-17</td>
-<td>32</td>
-<td>24</td>
-<td>14</td>
-<td>6</td>
-<td><strong>76</strong></td>
-<td>实测通过</td>
-<td>画因果回路图并模拟正 / 负反馈</td>
-<td>t3：Chromium 打开 v1.1，2 个画布、0 脚本错误；最近提交 2019-04，CC0</td>
-</tr>
-<tr>
-<td>3</td>
-<td><a href="https://github.com/Ludeme/Ludii">Ludeme/Ludii</a></td>
-<td>176</td>
-<td>CC BY-NC-ND 4.0（读 LICENSE 原文）</td>
-<td>8ba6708 2025-02-21</td>
-<td>36</td>
-<td>22</td>
-<td>12</td>
-<td>3</td>
-<td><strong>73</strong></td>
-<td>实测受限</td>
-<td>把规则拆成 ludeme 原子，用语法组合出上千种游戏</td>
-<td>本机无 Java，未运行；CC BY-NC-ND，只借思路</td>
-</tr>
-<tr>
-<td>4</td>
-<td><a href="https://github.com/google-deepmind/open_spiel">google-deepmind/open_spiel</a></td>
-<td>5,670</td>
-<td>Apache-2.0</td>
-<td>4956843 2026-11-13</td>
-<td>24</td>
-<td>22</td>
-<td>16</td>
-<td>9</td>
-<td><strong>71</strong></td>
-<td>源码或文档可见</td>
-<td>自对弈 AI 评估规则平衡</td>
-<td>规则复杂时可替代手写模拟</td>
-</tr>
-<tr>
-<td>5</td>
-<td><a href="https://github.com/increpare/PuzzleScript">increpare/PuzzleScript</a></td>
-<td>1,123</td>
-<td>MIT</td>
-<td>8abf7da 2026-12-08</td>
-<td>26</td>
-<td>20</td>
-<td>12</td>
-<td>8</td>
-<td><strong>66</strong></td>
-<td>源码或文档可见</td>
-<td>规则即重写语法，几十行定义一个解谜游戏</td>
-<td>「机制可文本化」的好例子</td>
-</tr>
-<tr>
-<td>6</td>
-<td><a href="https://github.com/YarnSpinnerTool/YarnSpinner">YarnSpinnerTool/YarnSpinner</a></td>
-<td>2,897</td>
-<td>MIT</td>
-<td>c62bb45 2026-12-15</td>
-<td>20</td>
-<td>22</td>
-<td>14</td>
-<td>10</td>
-<td><strong>66</strong></td>
-<td>源码或文档可见</td>
-<td>对话树脚本语言</td>
-<td>「失败推进叙事」可用它落地</td>
-</tr>
-<tr>
-<td>7</td>
-<td><a href="https://github.com/ondras/rot.js">ondras/rot.js</a></td>
-<td>2,740</td>
-<td>BSD-3-Clause</td>
-<td>46782e2 2024-11-13</td>
-<td>22</td>
-<td>22</td>
-<td>14</td>
-<td>7</td>
-<td><strong>65</strong></td>
-<td>源码或文档可见</td>
-<td>可设种子的随机数 + 地牢生成</td>
-<td>t3 模拟用它做可复现随机</td>
-</tr>
-<tr>
-<td>8</td>
-<td><a href="https://github.com/inkle/ink">inkle/ink</a></td>
-<td>5,147</td>
-<td>MIT</td>
-<td>4011b8c 2026-11-16</td>
-<td>20</td>
-<td>22</td>
-<td>14</td>
-<td>9</td>
-<td><strong>65</strong></td>
-<td>源码或文档可见</td>
-<td>分支叙事脚本语言</td>
-<td>同上</td>
-</tr>
-<tr>
-<td>9</td>
-<td><a href="https://github.com/godotengine/godot">godotengine/godot</a></td>
-<td>122,303</td>
-<td>MIT</td>
-<td>d7d1032 2026-12-17</td>
-<td>18</td>
-<td>22</td>
-<td>14</td>
-<td>10</td>
-<td><strong>64</strong></td>
-<td>源码或文档可见</td>
-<td>开源引擎，原型到发行</td>
-<td>配方验证后的实现载体</td>
-</tr>
-<tr>
-<td>10</td>
-<td><a href="https://github.com/phaserjs/phaser">phaserjs/phaser</a></td>
-<td>41,081</td>
-<td>MIT</td>
-<td>f23171b 2026-12-10</td>
-<td>16</td>
-<td>22</td>
-<td>14</td>
-<td>10</td>
-<td><strong>62</strong></td>
-<td>源码或文档可见</td>
-<td>网页 2D 引擎</td>
-<td>适合 game jam 快速原型</td>
-</tr>
-<tr>
-<td>11</td>
-<td><a href="https://github.com/nesbox/TIC-80">nesbox/TIC-80</a></td>
-<td>6,244</td>
-<td>MIT</td>
-<td>3f80fb3 2026-12-13</td>
-<td>18</td>
-<td>20</td>
-<td>12</td>
-<td>10</td>
-<td><strong>60</strong></td>
-<td>源码或文档可见</td>
-<td>幻想主机：限制分辨率和代码量逼出小而完整的原型</td>
-<td></td>
-</tr>
-<tr>
-<td>12</td>
-<td><a href="https://github.com/klembot/twinejs">klembot/twinejs</a></td>
-<td>2,989</td>
-<td>GPL-3.0</td>
-<td>4edcbe6 2026-12-06</td>
-<td>18</td>
-<td>20</td>
-<td>12</td>
-<td>8</td>
-<td><strong>58</strong></td>
-<td>源码或文档可见</td>
-<td>可视化分支叙事</td>
-<td>GPL-3.0</td>
-</tr>
-<tr>
-<td>13</td>
-<td><a href="https://github.com/bevyengine/bevy">bevyengine/bevy</a></td>
-<td>50,536</td>
-<td>Apache-2.0</td>
-<td>277894e 2026-12-17</td>
-<td>14</td>
-<td>20</td>
-<td>14</td>
-<td>10</td>
-<td><strong>58</strong></td>
-<td>源码或文档可见</td>
-<td>ECS：机制即组件 + 系统</td>
-<td>ECS 思路与「机制可组合」相通</td>
-</tr>
-<tr>
-<td>14</td>
-<td><a href="https://github.com/mxgmn/WaveFunctionCollapse">mxgmn/WaveFunctionCollapse</a></td>
-<td>25,614</td>
-<td>MIT（读 LICENSE 原文）</td>
-<td>de7d22e 2026-03-22</td>
-<td>22</td>
-<td>18</td>
-<td>10</td>
-<td>7</td>
-<td><strong>57</strong></td>
-<td>源码或文档可见</td>
-<td>按局部约束生成关卡</td>
-<td>单局重开类的内容生成</td>
-</tr>
-<tr>
-<td>15</td>
-<td><a href="https://github.com/deepnight/ldtk">deepnight/ldtk</a></td>
-<td>5,186</td>
-<td>MIT</td>
-<td>2b7b551 2026-10-06</td>
-<td>16</td>
-<td>20</td>
-<td>12</td>
-<td>9</td>
-<td><strong>57</strong></td>
-<td>源码或文档可见</td>
-<td>关卡编辑器，实体带自定义字段</td>
-<td></td>
-</tr>
-<tr>
-<td>16</td>
-<td><a href="https://github.com/munificent/game-programming-patterns">munificent/game-programming-patterns</a></td>
-<td>4,591</td>
-<td>书稿与代码分开授权（读 LICENSE 原文）</td>
-<td>898b1f2 2021-06-10</td>
-<td>26</td>
-<td>16</td>
-<td>8</td>
-<td>5</td>
-<td><strong>55</strong></td>
-<td>源码或文档可见</td>
-<td>状态机、命令、观察者等游戏编程模式</td>
-<td>书稿与代码分开授权；最近提交 2021-06</td>
-</tr>
-<tr>
-<td>17</td>
-<td><a href="https://github.com/mapeditor/tiled">mapeditor/tiled</a></td>
-<td>13,169</td>
-<td>GPL-2.0 应用 + BSD libtiled 等多许可（读 COPYING 原文）</td>
-<td>e165dd4 2026-12-04</td>
-<td>14</td>
-<td>20</td>
-<td>12</td>
-<td>9</td>
-<td><strong>55</strong></td>
-<td>源码或文档可见</td>
-<td>通用瓦片地图编辑器</td>
-<td></td>
-</tr>
-<tr>
-<td>18</td>
-<td><a href="https://github.com/love2d/love">love2d/love</a></td>
-<td>9,081</td>
-<td>zlib（主体）+ 第三方库各自许可（读 license.txt 原文）</td>
-<td>e2f39d9 2026-12-16</td>
-<td>14</td>
-<td>20</td>
-<td>12</td>
-<td>8</td>
-<td><strong>54</strong></td>
-<td>源码或文档可见</td>
-<td>Lua 2D 框架，原型极快</td>
-<td></td>
-</tr>
-<tr>
-<td>19</td>
-<td><a href="https://github.com/le-doux/bitsy">le-doux/bitsy</a>（已归档）</td>
-<td>1,066</td>
-<td>MIT</td>
-<td>ee412fa 2026-07-22</td>
-<td>18</td>
-<td>18</td>
-<td>8</td>
-<td>3</td>
-<td><strong>47</strong></td>
-<td>源码或文档可见</td>
-<td>极简叙事小游戏编辑器</td>
-<td>已归档</td>
-</tr>
-</tbody>
-</table>
-<p>每仓一张中文 SVG：<a href="media/repos/01.svg">01</a>、<a href="media/repos/02.svg">02</a>、<a href="media/repos/03.svg">03</a>、<a href="media/repos/04.svg">04</a>、<a href="media/repos/05.svg">05</a>、<a href="media/repos/06.svg">06</a>、<a href="media/repos/07.svg">07</a>、<a href="media/repos/08.svg">08</a>、<a href="media/repos/09.svg">09</a>、<a href="media/repos/10.svg">10</a>、<a href="media/repos/11.svg">11</a>、<a href="media/repos/12.svg">12</a>、<a href="media/repos/13.svg">13</a>、<a href="media/repos/14.svg">14</a>、<a href="media/repos/15.svg">15</a>、<a href="media/repos/16.svg">16</a>、<a href="media/repos/17.svg">17</a>、<a href="media/repos/18.svg">18</a>、<a href="media/repos/19.svg">19</a></p>
-<p><figure class="fig"><img alt="三分支图：正常、超时、人工退回" src="media/branches.svg" width="680" height="470" loading="lazy"><figcaption>一个配方从拼出到定稿的三条分支（SVG 示意图）</figcaption></figure></p>
-<details class="rcards"><summary>展开 19 张仓库评分卡（SVG）</summary><div class="rgrid"><figure><img src="media/repos/01.svg" alt="boardgameio/boardgame.io 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/02.svg" alt="ncase/loopy 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/03.svg" alt="Ludeme/Ludii 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/04.svg" alt="google-deepmind/open_spiel 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/05.svg" alt="increpare/PuzzleScript 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/06.svg" alt="YarnSpinnerTool/YarnSpinner 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/07.svg" alt="ondras/rot.js 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/08.svg" alt="inkle/ink 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/09.svg" alt="godotengine/godot 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/10.svg" alt="phaserjs/phaser 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/11.svg" alt="nesbox/TIC-80 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/12.svg" alt="klembot/twinejs 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/13.svg" alt="bevyengine/bevy 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/14.svg" alt="mxgmn/WaveFunctionCollapse 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/15.svg" alt="deepnight/ldtk 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/16.svg" alt="munificent/game-programming-patterns 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/17.svg" alt="mapeditor/tiled 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/18.svg" alt="love2d/love 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/19.svg" alt="le-doux/bitsy 评分卡" width="560" height="260" loading="lazy"></figure></div></details><h3>Top 3 实测</h3>
-<ol>
-<li><strong>boardgame.io — 实测通过</strong>。命令：cd trials &amp;&amp; npm i boardgame.io rot-js &amp;&amp; node t3_bgio.mjs。同一个「推运」机制（每抽 25% 爆牌，攒到 6 分落袋，10 轮结束），无保底 vs 有保底（连爆 2 次后下一抽必不爆），各 500 局，种子 1000–1499：平均得分 26.25 → 32.80；平均爆牌 6.01 → 5.03 次；零分局 3 → 0。纯模拟，数值为示例。</li>
-<li><strong>ncase/loopy — 实测通过</strong>。命令：git clone --depth 1 https://github.com/ncase/loopy.git &amp;&amp; cd loopy &amp;&amp; python3 -m http.server 8734，然后 node trials/t3_loopy.mjs。Chromium 打开 v1.1：标题「LOOPY (v1.1)」，2 个画布，脚本错误 0 个。截图 trials/t3_loopy.png。</li>
-<li><strong>Ludeme/Ludii — 实测受限</strong>。原因：这台机器没有 Java 运行环境。可复制命令（在有 Java 17+ 的电脑上）：java -version；从 https://ludii.games/download.php 下载 Ludii-1.3.x.jar；java -jar Ludii-1.3.x.jar。许可 CC BY-NC-ND 4.0，只借「ludeme 原子 + 语法组合」的思路，不复制代码或游戏定义。</li>
-</ol>
-<h3>最值得移植的机制</h3>
-<p><strong>Ludii 的 ludeme：把规则拆成可组合的原子，再用语法拼起来。</strong> 本站 36 个元素就是一个极简版 ludeme 词表，配对规则是它们之间的「化学反应」。下一步可以给每个元素写成 boardgame.io 的 move 片段，让任意配方自动生成一个可模拟的最小游戏——这正是 t3 用推运 ± 保底验证过的做法。</p>
-<p>第二个：<strong>loopy 的因果回路图</strong>。每个配方的「核心循环一句话」可以画成正反馈 / 负反馈回路，看出哪里会失控（例如数字爆发 + 波次生存的后期膨胀）。</p>
-<h2 id="s04">04 第一性原理 7 问</h2>
-<ol>
-<li><strong>玩家到底在消费什么？</strong> 一连串有意义的决定和它们的反馈，不是素材。</li>
-<li><strong>机制是什么？</strong> 一条「玩家做 X → 系统回应 Y」的规则。规则可以抽象、可以组合，素材和角色不行。</li>
-<li><strong>为什么组合比单个机制重要？</strong> 玩家抱怨几乎都来自组合：永久死亡本身不讨厌，配上一小时的长局才讨厌。</li>
-<li><strong>原创从哪里来？</strong> 来自少见的组合和对冲突的新解法，而不是全新的单个机制。</li>
-<li><strong>怎么在做之前知道好不好玩？</strong> 不能完全知道；能做的是提前排掉已知的坑，再用最便宜的原型（纸面 / 模拟）验证。</li>
-<li><strong>什么可以自动化？</strong> 冲突检查、抱怨预判、查重、简报生成（本站已做）；「好不好玩」不能。</li>
-<li><strong>什么时候这个工具没用？</strong> 叙事驱动、靠美术和氛围取胜的作品，机制配方不是主要矛盾。</li>
-</ol>
-<p><strong>结论行动</strong>：先用本站拼 3 个不撞标准配方、冲突全部化解的组合；每个组合用导出简报里的 3 个试玩问题做一次纸面试玩；把试玩里推翻的规则改回 lib/mech-core.js。规则被试玩证实之前，一律视为推断。</p>
-<h2 id="s05">05 网站与工具</h2>
-<ul>
-<li>页面：本站首页。交互工具在 #tool：机制周期表 + 化合物面板 + 随机配方 + 简报导出 + 链接分享 + 本机收藏。</li>
-<li>计算核心：lib/mech-core.js（零依赖，36 机制 / 10 需求 / 20 规则 / 4 标准配方）。</li>
-<li>视觉：「实验室挂图·元素周期表」——奶油卡纸、墨黑粗框、砖红 / 青绿 / 芥末 / 橄榄等家族色块、等宽元素符号。</li>
-<li>插图 3 张为 AI 生成（media/*-ai.jpg，页面内嵌压缩版 assets/img-data.js），每张都标了「AI 生成」。</li>
-</ul>
-<h2 id="s06">06 100 倍放大（只分析，不改代码）</h2>
-<table>
-<thead>
-<tr>
-<th>放大方向</th>
-<th>现在</th>
-<th>100 倍时的样子</th>
-<th>卡点</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>机制数</td>
-<td>36 个</td>
-<td>3,600 个，分层（原子 / 复合）</td>
-<td>词表一大就会同义重复，需要本体管理</td>
-</tr>
-<tr>
-<td>规则数</td>
-<td>20 条</td>
-<td>2,000 条，带证据（模拟 / 试玩 / 评论）</td>
-<td>每条规则要有证伪方式，人工成本高</td>
-</tr>
-<tr>
-<td>验证</td>
-<td>1 个模拟（推运 ± 保底）</td>
-<td>每个配方自动生成可模拟的最小游戏</td>
-<td>大多数机制（叙事、手感）无法模拟</td>
-</tr>
-<tr>
-<td>数据</td>
-<td>编者经验</td>
-<td>接 Steam 评论主题聚类，抱怨映射回机制</td>
-<td>评论抓取要守平台条款与限速</td>
-</tr>
-<tr>
-<td>协作</td>
-<td>单人本机收藏</td>
-<td>团队共享配方、评审打分</td>
-<td>账号与存储</td>
-</tr>
-<tr>
-<td>教学</td>
-<td>一页简报</td>
-<td>课程 / jam 工作坊卡牌</td>
-<td>需要实体印刷与授权说明</td>
-</tr>
-</tbody>
-</table>
-<h2 id="s07">07 20 项风险（对照 HMI 主线）</h2>
-<p>主线是游戏交互 → 汽车 HMI / 智能座舱。这个方向与主线的关系：「反馈、心流、失败恢复、难度自适应」可迁移到座舱交互设计；但游戏化奖励不能直接搬进驾驶场景。</p>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>风险</th>
-<th>对 HMI 主线的影响</th>
-<th>应对</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>规则只是编者经验</td>
-<td>误导设计判断</td>
-<td>全部标推断，规则公开可改</td>
-</tr>
-<tr>
-<td>2</td>
-<td>「100 款」说法无法核实</td>
-<td>可信度</td>
-<td>本站不沿用该说法</td>
-</tr>
-<tr>
-<td>3</td>
-<td>被当成换皮工具</td>
-<td>版权</td>
-<td>只存抽象机制与类型</td>
-</tr>
-<tr>
-<td>4</td>
-<td>配方同质化</td>
-<td>原创度</td>
-<td>标准配方查重</td>
-</tr>
-<tr>
-<td>5</td>
-<td>时间挤占 HMI 作品集</td>
-<td>拖慢主线</td>
-<td>每周上限 3 小时（建议值）</td>
-</tr>
-<tr>
-<td>6</td>
-<td>游戏化奖励搬进座舱</td>
-<td>驾驶分心，安全风险</td>
-<td>只迁移「反馈 / 失败恢复」思路，不迁移奖励</td>
-</tr>
-<tr>
-<td>7</td>
-<td>面试官认为与 HMI 无关</td>
-<td>作品集失焦</td>
-<td>讲成「系统化交互规则建模」</td>
-</tr>
-<tr>
-<td>8</td>
-<td>评分函数被当真</td>
-<td>错误决策</td>
-<td>页面写明权重是建议值</td>
-</tr>
-<tr>
-<td>9</td>
-<td>模拟结论外推到真人</td>
-<td>错误决策</td>
-<td>t3 明确写「纯模拟」</td>
-</tr>
-<tr>
-<td>10</td>
-<td>参照类型名涉及商标</td>
-<td>法务</td>
-<td>只写类型，不写游戏名</td>
-</tr>
-<tr>
-<td>11</td>
-<td>本机收藏丢失</td>
-<td>用户损失</td>
-<td>导出 Markdown / JSON</td>
-</tr>
-<tr>
-<td>12</td>
-<td>链接分享被改写</td>
-<td>打不开</td>
-<td>哈希只含元素符号，解析时过滤非法值</td>
-</tr>
-<tr>
-<td>13</td>
-<td>随机配方不可复现</td>
-<td>难讨论</td>
-<td>记录种子</td>
-</tr>
-<tr>
-<td>14</td>
-<td>规则冲突检测漏报</td>
-<td>误导</td>
-<td>试玩回填</td>
-</tr>
-<tr>
-<td>15</td>
-<td>色块依赖颜色区分家族</td>
-<td>色弱用户</td>
-<td>家族名文字标注 + 列标题</td>
-</tr>
-<tr>
-<td>16</td>
-<td>移动端表格太宽</td>
-<td>不可用</td>
-<td>7 列在窄屏横向滚动（t5 检查页面不溢出）</td>
-</tr>
-<tr>
-<td>17</td>
-<td>依赖外部 CDN</td>
-<td>打不开</td>
-<td>零外部请求</td>
-</tr>
-<tr>
-<td>18</td>
-<td>被 AI 批量复制</td>
-<td>价值稀释</td>
-<td>价值在规则迭代与试玩数据</td>
-</tr>
-<tr>
-<td>19</td>
-<td>Ludii 许可为非商业</td>
-<td>不能直接用其代码</td>
-<td>只借思路</td>
-</tr>
-<tr>
-<td>20</td>
-<td>座舱里的「难度自适应」涉及驾驶员状态数据</td>
-<td>隐私与合规</td>
-<td>主线里另行评估</td>
-</tr>
-</tbody>
-</table>
-<h2 id="s08">08 心智模型</h2>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>模型</th>
-<th>在这件事上的用法</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>组合爆炸</td>
-<td>36 选 4 有 58,905 种，工具的价值是剪枝</td>
-</tr>
-<tr>
-<td>2</td>
-<td>化学反应类比</td>
-<td>机制 = 元素，组合 = 化合物，冲突 = 不稳定</td>
-</tr>
-<tr>
-<td>3</td>
-<td>反馈回路</td>
-<td>正反馈让人上头也让后期失控</td>
-</tr>
-<tr>
-<td>4</td>
-<td>心流通道</td>
-<td>难度与能力同步上升</td>
-</tr>
-<tr>
-<td>5</td>
-<td>损失厌恶</td>
-<td>永久死亡 + 长局的挫败感被放大</td>
-</tr>
-<tr>
-<td>6</td>
-<td>可变奖励</td>
-<td>惊喜来自不确定，但要有保底</td>
-</tr>
-<tr>
-<td>7</td>
-<td>沉没成本</td>
-<td>元进度让玩家愿意再来</td>
-</tr>
-<tr>
-<td>8</td>
-<td>认知负荷</td>
-<td>连锁加成多了就信息过载</td>
-</tr>
-<tr>
-<td>9</td>
-<td>最小可行原型</td>
-<td>纸面先于代码</td>
-</tr>
-<tr>
-<td>10</td>
-<td>可证伪性</td>
-<td>规则要能被试玩推翻</td>
-</tr>
-<tr>
-<td>11</td>
-<td>第一性原理</td>
-<td>拆到「玩家做 X → 系统回应 Y」</td>
-</tr>
-<tr>
-<td>12</td>
-<td>逆向思维</td>
-<td>先问「玩家会在哪一刻关掉游戏」</td>
-</tr>
-<tr>
-<td>13</td>
-<td>约束激发创意</td>
-<td>每家族最多 2 个，逼出新组合</td>
-</tr>
-<tr>
-<td>14</td>
-<td>帕累托</td>
-<td>少数冲突造成大部分抱怨</td>
-</tr>
-<tr>
-<td>15</td>
-<td>古德哈特定律</td>
-<td>评分高 ≠ 好玩</td>
-</tr>
-<tr>
-<td>16</td>
-<td>二阶效应</td>
-<td>离线收益降低在线动力</td>
-</tr>
-<tr>
-<td>17</td>
-<td>地图不是疆域</td>
-<td>机制表不是游戏本身</td>
-</tr>
-<tr>
-<td>18</td>
-<td>复利</td>
-<td>规则每次试玩修正一次就更准</td>
-</tr>
-<tr>
-<td>19</td>
-<td>冗余与容错</td>
-<td>检查点、撤销是失败的保险</td>
-</tr>
-<tr>
-<td>20</td>
-<td>信号与噪声</td>
-<td>评论里的抱怨要聚类后才是信号</td>
-</tr>
-</tbody>
-</table>
-<p>额外模型：<strong>MDA 框架</strong>（机制 → 动态 → 美学，本站只管第一层，动态和美学要试玩）；<strong>损失 / 收益框架</strong>（同一失败，叫「死亡」还是「回到营地」感受不同）；<strong>有意义的选择</strong>（选项之间要有取舍，三选一里若有明显最优就不是决策）。</p>
-<h2 id="s09">09 5 轮去 AI 味</h2>
-<p>详见 iterations/ROUND_LOG.md。</p>
-<ul>
-<li>R1：芥末色家族的白字、表格里的砖红链接对比度不够</li>
-<li>R2：手机上整页横向溢出到 578px</li>
-<li>R3：手机上看不出周期表还能往右滑</li>
-<li>R4：挂图 A 每一列是同一个图标重复 4 遍</li>
-<li>R5：手机上英文副标题单独挂一个「MECHANICS」，目录最后一项独占一整行</li>
-</ul>
-<h2 id="verify">10 验证</h2>
-<table>
-<thead>
-<tr>
-<th>检查</th>
-<th>结果</th>
-<th>记录</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>t1 规则核心 + 页面端到端（本地 Chromium）</td>
-<td>32/32</td>
-<td>trials/t1_result.json</td>
-</tr>
-<tr>
-<td>t1 页面端到端（线上 GitHub Pages）</td>
-<td>32/32</td>
-<td>trials/t1_live_result.json</td>
-</tr>
-<tr>
-<td>t3 Top 3 实测</td>
-<td>boardgame.io 实测通过 / loopy 实测通过 / Ludii 实测受限</td>
-<td>trials/t3_bgio_result.json、trials/t3_loopy_result.json</td>
-</tr>
-<tr>
-<td>t5 页面检查（本地）：axe WCAG 2.1 AA 违规 0；390px 横向溢出 无（390）；脚本错误 0；对外请求 0</td>
-<td>通过</td>
-<td>trials/t5_result.json</td>
-</tr>
-<tr>
-<td>t5 页面检查（线上）：axe WCAG 2.1 AA 违规 0；390px 横向溢出 无（390）；脚本错误 0；对外请求 0</td>
-<td>通过</td>
-<td>trials/t5_live_result.json</td>
-</tr>
-<tr>
-<td>curl HEAD 全部文件</td>
-<td>47/47 返回 200</td>
-<td>trials/head_check.txt</td>
-</tr>
-</tbody>
-</table>
-<h2>需要你本人确认</h2>
-<ul>
-<li>36 个机制与 20 条规则是编者整理（推断），是否按你的游戏经验改一遍</li>
-<li>是否在 game jam / 独立游戏社群发链接做 7 天验证（发布由你本人操作）</li>
-<li>定价阶梯全部是建议值</li>
-<li>Ludii 若要实测，需要在有 Java 的电脑上运行（命令见 Top 3）</li>
-</ul>
-</article>
-</main>
-<footer class="foot"><p>代码 MIT 许可。机制为抽象整理，不含任何游戏素材、角色或完整设计。<a href="report.md">report.md</a> · <a href="iterations/ROUND_LOG.md">ROUND_LOG</a> · <a href="https://github.com/wulinjun007/chat-04-indie-mechanic-table">GitHub</a></p></footer>
-<script src="assets/img-data.js"></script>
-<script>document.querySelectorAll('img[data-img]').forEach(function(i){var s=window.IMG&&window.IMG[i.dataset.img];if(s)i.src=s;});</script>
+    <div class="side-foot">
+      <span>挂图 No.04</span>
+      <a href="report.md">调研原文 ↗</a>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="top">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-mobile">
+          <a class="brand brand-small" href="#top">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="3" y="3" width="13" height="13" rx="4" fill="#ff7a66"/><rect x="20" y="3" width="13" height="13" rx="4" fill="#5eead4"/><rect x="3" y="20" width="13" height="13" rx="4" fill="#f5c451"/><rect x="20" y="20" width="13" height="13" rx="4" fill="#c4b5fd"/></svg></span>
+            <span class="brand-text"><strong>机制周期表</strong></span>
+          </a>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="打开导航">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+        <nav class="top-tabs" aria-label="快速跳转">
+          <a class="top-tab is-active" href="#top" data-spy="top">概览</a>
+          <a class="top-tab" href="#atlas" data-spy="atlas">机制图谱</a>
+          <a class="top-tab" href="#studio" data-spy="studio">配方工作台</a>
+          <a class="top-tab" href="#world" data-spy="world">世界图谱</a>
+          <a class="top-tab" href="#lab" data-spy="lab">验证室</a>
+        </nav>
+        <div class="top-actions">
+          <span class="top-status"><i></i>36 个机制就绪</span>
+          <a class="top-link" href="https://github.com/wulinjun007/chat-04-indie-mechanic-table" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.2-6-2.6m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 概览 -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy card reveal">
+        <span class="eyebrow"><i class="eyebrow-dot"></i>独立游戏设计工具 · 挂图 No.04</span>
+        <h1 id="hero-title">把好玩的点子，<br><span class="grad-text">拼成一套机制。</span></h1>
+        <p class="lead">36 个通用机制，7 个家族。像调配方一样挑 3–5 个，马上看到它覆盖哪些玩家需求、哪里会互相放大或打架，以及玩家最可能在哪一步离开。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-large" href="#atlas">
+            开始拼配方
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <button type="button" class="btn btn-glass btn-large" id="hero-random">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg>
+            手气不错
+          </button>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>36</dt><dd>抽象机制</dd></div>
+          <div><dt>20</dt><dd>配对规则</dd></div>
+          <div><dt>7</dt><dd>机制家族</dd></div>
+          <div><dt>1,000</dt><dd>局模拟验证</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual card reveal" style="--d:120ms" aria-hidden="true">
+        <div class="hv-top"><span>MECHANIC CONSTELLATION</span><span class="hv-live"><i></i>LIVE MAP</span></div>
+        <svg class="hv-svg" viewBox="0 0 420 340">
+          <defs>
+            <radialGradient id="hv-core" cx=".5" cy=".42" r=".65"><stop stop-color="#3a3a44"/><stop offset=".6" stop-color="#1a1a1f"/><stop offset="1" stop-color="#101013"/></radialGradient>
+            <radialGradient id="hv-glow-a" cx=".2" cy=".15" r=".8"><stop stop-color="#ff7a66" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a66" stop-opacity="0"/></radialGradient>
+            <radialGradient id="hv-glow-b" cx=".85" cy=".8" r=".8"><stop stop-color="#5eead4" stop-opacity=".22"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>
+            <filter id="hv-blur"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <rect width="420" height="340" fill="#101013"/>
+          <rect width="420" height="340" fill="url(#hv-glow-a)"/>
+          <rect width="420" height="340" fill="url(#hv-glow-b)"/>
+          <g stroke="#ffffff" stroke-opacity=".045">
+            <path d="M0 68h420M0 136h420M0 204h420M0 272h420M84 0v340M168 0v340M252 0v340M336 0v340"/>
+          </g>
+          <circle cx="210" cy="176" r="126" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+          <circle cx="210" cy="176" r="88" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="2 7"/>
+          <g class="hv-links" fill="none" stroke-width="1.6" stroke-linecap="round">
+            <path class="hv-link l1" d="M88 92C132 112 158 138 184 158" stroke="#ff7a66" stroke-opacity=".65"/>
+            <path class="hv-link l2" d="M330 84C292 104 258 130 234 154" stroke="#5eead4" stroke-opacity=".7"/>
+            <path class="hv-link l3" d="M340 218C300 210 270 198 246 184" stroke="#f5c451" stroke-opacity=".6"/>
+            <path class="hv-link l4" d="M282 292C262 256 240 228 222 204" stroke="#c4b5fd" stroke-opacity=".6"/>
+            <path class="hv-link l5" d="M122 286C142 252 166 222 190 198" stroke="#ffab66" stroke-opacity=".55"/>
+            <path class="hv-link l6" d="M66 206C104 198 144 190 174 180" stroke="#a3e635" stroke-opacity=".6"/>
+            <path class="hv-link l7" d="M118 112C198 92 272 112 318 158" stroke="#5eead4" stroke-opacity=".24" stroke-dasharray="3 8"/>
+            <path class="hv-link l8" d="M112 260C188 288 260 258 306 218" stroke="#ff7a66" stroke-opacity=".22" stroke-dasharray="3 8"/>
+          </g>
+          <circle cx="210" cy="176" r="56" fill="#5eead4" opacity=".14" filter="url(#hv-blur)"/>
+          <g class="hv-core">
+            <circle cx="210" cy="176" r="49" fill="url(#hv-core)" stroke="#ffffff" stroke-opacity=".14"/>
+            <circle cx="210" cy="176" r="41" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+            <text x="210" y="178" text-anchor="middle" fill="#f5f5f7" font-size="34" font-weight="700" letter-spacing="-1.5">36</text>
+            <text x="210" y="196" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-weight="600" letter-spacing="2.2">MECHANICS</text>
+          </g>
+          <g class="hv-node" style="color:#ff7a66" transform="translate(88 92)">
+            <circle r="29" fill="#1b1718" stroke="currentColor" stroke-opacity=".55"/><circle r="23" fill="currentColor" fill-opacity=".16"/><use href="#ic-Rn" x="-12" y="-12" width="24" height="24"/>
+            <text class="hv-label" y="43" text-anchor="middle">重开</text>
+          </g>
+          <g class="hv-node" style="color:#5eead4" transform="translate(330 84)">
+            <circle r="27" fill="#121b1c" stroke="currentColor" stroke-opacity=".55"/><circle r="21" fill="currentColor" fill-opacity=".15"/><use href="#ic-Dr" x="-11" y="-11" width="22" height="22"/>
+            <text class="hv-label" y="40" text-anchor="middle">构筑</text>
+          </g>
+          <g class="hv-node" style="color:#f5c451" transform="translate(340 218)">
+            <circle r="27" fill="#1c1912" stroke="currentColor" stroke-opacity=".55"/><circle r="21" fill="currentColor" fill-opacity=".15"/><use href="#ic-Pt" x="-11" y="-11" width="22" height="22"/>
+            <text class="hv-label" y="40" text-anchor="middle">保底</text>
+          </g>
+          <g class="hv-node" style="color:#c4b5fd" transform="translate(282 292)">
+            <circle r="25" fill="#181621" stroke="currentColor" stroke-opacity=".55"/><circle r="20" fill="currentColor" fill-opacity=".15"/><use href="#ic-Sh" x="-10" y="-10" width="20" height="20"/>
+            <text class="hv-label" y="-30" text-anchor="middle">短局</text>
+          </g>
+          <g class="hv-node" style="color:#ffab66" transform="translate(122 286)">
+            <circle r="27" fill="#1f1812" stroke="currentColor" stroke-opacity=".55"/><circle r="21" fill="currentColor" fill-opacity=".15"/><use href="#ic-Wv" x="-11" y="-11" width="22" height="22"/>
+            <text class="hv-label" y="-32" text-anchor="middle">波次</text>
+          </g>
+          <g class="hv-node" style="color:#a3e635" transform="translate(66 206)">
+            <circle r="26" fill="#171c12" stroke="currentColor" stroke-opacity=".55"/><circle r="20" fill="currentColor" fill-opacity=".15"/><use href="#ic-Tr" x="-10" y="-10" width="20" height="20"/>
+            <text class="hv-label" y="-32" text-anchor="middle">成长</text>
+          </g>
+        </svg>
+        <div class="hv-tag hv-tag-a"><span class="tag-dot" style="--c:#5eead4"></span>2 条协同</div>
+        <div class="hv-tag hv-tag-b"><span class="tag-dot" style="--c:#ff7a66"></span>1 条冲突已化解</div>
+        <div class="hv-bottom">从 36 个元素里，拼出你的核心循环</div>
+      </div>
+
+      <div class="hero-recipe card reveal" style="--d:220ms">
+        <div class="hr-copy">
+          <span class="eyebrow">今日示例 · 风险与保底</span>
+          <h2>让「再来一把」，<br>不变成挫败。</h2>
+        </div>
+        <div class="hr-formula" aria-hidden="true">
+          <span class="rchip" style="--fc:#2dd4bf;--fr:45,212,191"><svg viewBox="0 0 24 24"><use href="#ic-Pl"/></svg><b>Pl</b><small>推运</small></span>
+          <i>+</i>
+          <span class="rchip" style="--fc:#ffab66;--fr:255,171,102"><svg viewBox="0 0 24 24"><use href="#ic-Pt"/></svg><b>Pt</b><small>保底</small></span>
+          <i>+</i>
+          <span class="rchip" style="--fc:#ff7a66;--fr:255,122,102"><svg viewBox="0 0 24 24"><use href="#ic-Rn"/></svg><b>Rn</b><small>单局重开</small></span>
+          <i>+</i>
+          <span class="rchip" style="--fc:#c4b5fd;--fr:196,181,253"><svg viewBox="0 0 24 24"><use href="#ic-Sh"/></svg><b>Sh</b><small>短局</small></span>
+        </div>
+        <div class="hr-side">
+          <p>推运带来刺激，保底接住连续倒霉，短局让失败成本可控。一个很小的组合，却把「赌一把」和「再来一局」接在了一起。</p>
+          <button type="button" class="text-btn" data-template="Pl,Pt,Rn,Sh" data-name="风险与保底" data-scroll="studio">在工作台打开这个配方 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 机制图谱 -->
+    <section class="section" id="atlas" aria-labelledby="atlas-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">01 · 机制图谱</span>
+          <h2 id="atlas-title">像翻幻灯片一样，<br><span class="soft">找到核心玩法的那几块积木。</span></h2>
+        </div>
+        <p>36 个抽象机制按 7 个家族排列。点一下加入配方，最多 6 个；悬停或聚焦任意元素，下方会显示它的一句话说明。</p>
+      </div>
+
+      <div class="atlas-card card reveal" id="tool">
+        <div class="atlas-toolbar">
+          <div class="family-pills" id="family-filter" role="group" aria-label="按家族筛选"></div>
+          <div class="atlas-tools">
+            <label class="field search-field">
+              <span class="sr-only">搜索机制</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input id="mech-search" type="search" placeholder="搜索机制…" autocomplete="off">
+            </label>
+            <label class="field select-field">
+              <span>需求</span>
+              <select id="need-filter"></select>
+            </label>
+            <label class="field select-field">
+              <span>随机</span>
+              <select id="rand-size"><option value="3">3 个</option><option value="4" selected>4 个</option><option value="5">5 个</option></select>
+            </label>
+            <button type="button" id="btn-rand" class="btn btn-small btn-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M17 4l3 3-3 3M4 17h3c1.5 0 2.6-1.2 3.6-2.8M14.4 8.8C15.3 7.7 16.1 7 17 7h3M17 14l3 3-3 3"/></svg>
+              随机配方
+            </button>
+            <button type="button" id="btn-clear" class="btn btn-small btn-ghost">清空</button>
+          </div>
+        </div>
+
+        <div class="atlas-scroll">
+          <div id="ptable" class="ptable" tabindex="0" aria-label="机制周期表，可横向滚动"></div>
+        </div>
+        <p class="swipe-hint" aria-hidden="true">← 左右滑动查看全部 7 个家族 →</p>
+
+        <div class="atlas-info" id="mech-info" aria-live="polite">
+          <span class="info-mark" aria-hidden="true"></span>
+          <span class="info-text">指向任意机制，这里会显示它的一句话说明与参照类型。</span>
+        </div>
+
+        <div class="atlas-foot">
+          <div class="templates" role="group" aria-label="标准配方">
+            <span class="foot-label">标准配方</span>
+            <button type="button" class="tpl" data-set="Rn,Dr,Mt,Pd">构筑类 roguelite</button>
+            <button type="button" class="tpl" data-set="Wv,Bn,Rc,Sh">幸存者类</button>
+            <button type="button" class="tpl" data-set="Dy,Bf,Ba,Cl">田园生活模拟</button>
+            <button type="button" class="tpl" data-set="Gx,Tm,Cp,Tr">类银河战士</button>
+          </div>
+          <span class="atlas-count" id="atlas-count">显示 36 / 36</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 配方工作台 -->
+    <section class="section" id="studio" aria-labelledby="studio-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">02 · 配方工作台</span>
+          <h2 id="studio-title">每加一个机制，<br><span class="soft">立刻看到连锁反应。</span></h2>
+        </div>
+        <p>不用先读完规则表。选中的机制会实时拼成化合物：需求覆盖、协同、冲突与玩家可能的抱怨，全部在一块面板里。</p>
+      </div>
+
+      <div class="studio-grid">
+        <article class="molecule-card card reveal" aria-labelledby="molecule-title">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">实时化合物</span>
+              <h3 id="molecule-title">等待你的配方</h3>
+            </div>
+            <div class="formula-wrap"><div class="formula" id="formula" aria-live="polite"><span class="muted">点周期表里的元素，最多 6 个</span></div></div>
+          </div>
+          <div id="molecule" class="molecule" role="img" aria-label="所选机制的关系图"></div>
+          <div class="molecule-foot">
+            <div class="score-wrap">
+              <div class="score-ring" id="score-ring">
+                <svg viewBox="0 0 84 84" aria-hidden="true"><circle class="ring-bg" cx="42" cy="42" r="35"/><circle class="ring-fg" id="ring-fg" cx="42" cy="42" r="35"/></svg>
+                <div class="score-num"><span id="score">—</span><small>/100</small></div>
+              </div>
+              <div class="score-copy">
+                <span class="card-kicker">配方评分</span>
+                <strong id="score-label">还没开始</strong>
+                <small>权重为建议值，不是好玩程度的判决书</small>
+              </div>
+            </div>
+            <div class="quick-facts">
+              <div><span>需求覆盖</span><b id="fact-needs">0 / 10</b></div>
+              <div><span>单局时长</span><b id="fact-session">未定</b></div>
+              <div><span>标准配方查重</span><b id="fact-stale">未触发</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="result-card card reveal" style="--d:100ms" aria-labelledby="result-title">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">诊断面板</span>
+              <h3 id="result-title">需求、协同与冲突</h3>
+            </div>
+            <span class="live-pill"><i></i>实时</span>
+          </div>
+          <div id="result" class="result" aria-live="polite">
+            <div class="empty-state">
+              <div class="empty-art" aria-hidden="true">
+                <svg viewBox="0 0 160 120"><circle cx="80" cy="60" r="38" fill="none" stroke="#2b2b33" stroke-width="1.5" stroke-dasharray="4 6"/><circle cx="80" cy="60" r="20" fill="#1b1b21" stroke="#33333c"/><circle cx="80" cy="60" r="5" fill="#5b5b66"/><circle cx="40" cy="34" r="9" fill="#1d1819" stroke="#ff7a66" stroke-opacity=".5"/><circle cx="126" cy="42" r="8" fill="#141d1e" stroke="#5eead4" stroke-opacity=".5"/><circle cx="120" cy="92" r="9" fill="#1e1a12" stroke="#f5c451" stroke-opacity=".5"/><circle cx="38" cy="88" r="8" fill="#181621" stroke="#c4b5fd" stroke-opacity=".5"/><path d="M49 38l17 12M118 48l-22 6M112 86l-18-14M46 82l18-12" stroke="#3a3a43" stroke-width="1.3"/></svg>
+              </div>
+              <strong>还没有选机制</strong>
+              <p>回到上面的周期表点 1–6 个元素，或按「随机配方」快速开始。</p>
+            </div>
+          </div>
+        </article>
+
+        <aside class="export-card card reveal" style="--d:180ms" aria-label="导出与收藏">
+          <div class="export-head">
+            <div>
+              <span class="card-kicker">带走它</span>
+              <h3>导出与收藏</h3>
+            </div>
+            <span class="export-note">Markdown · JSON · 链接</span>
+          </div>
+          <div class="export-body">
+            <label class="title-field" for="title">
+              <span>配方名</span>
+              <input id="title" type="text" maxlength="40" placeholder="比如：轻量推运 Roguelite" autocomplete="off">
+            </label>
+            <div class="export-grid">
+              <button type="button" id="btn-md" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg>
+                导出简报 .md
+              </button>
+              <button type="button" id="btn-json" class="btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 9l-2 3 2 3M14 9l2 3-2 3"/></svg>
+                导出 .json
+              </button>
+              <button type="button" id="btn-link" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>
+                复制链接
+              </button>
+              <button type="button" id="btn-save" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v14l-8-4-8 4V6a2 2 0 0 1 2-2z"/></svg>
+                收藏到本机
+              </button>
+            </div>
+            <p id="msg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+          <div class="saved-wrap">
+            <div class="saved-head"><span>本机收藏</span><span class="saved-count" id="saved-count">0</span></div>
+            <ul id="saved" class="saved"><li class="muted saved-empty">还没有收藏。拼出满意的配方后点「收藏到本机」。</li></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 世界图谱 -->
+    <section class="section" id="world" aria-labelledby="world-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">03 · 世界图谱</span>
+          <h2 id="world-title">站在别人的开源肩膀上，<br><span class="soft">再往前走一步。</span></h2>
+        </div>
+        <p>19 个与机制设计直接相关的 GitHub 项目，加上 12 个全球设计、无障碍与 game jam 资源。每个都标明「能借什么」。</p>
+      </div>
+
+      <div class="world-tabs reveal" role="tablist" aria-label="世界图谱分类">
+        <button type="button" role="tab" id="tab-repos" aria-controls="panel-repos" aria-selected="true" class="world-tab is-active">GitHub 项目 <span>19</span></button>
+        <button type="button" role="tab" id="tab-global" aria-controls="panel-global" aria-selected="false" tabindex="-1" class="world-tab">全球灵感 <span>12</span></button>
+      </div>
+
+      <div id="panel-repos" role="tabpanel" aria-labelledby="tab-repos" class="world-panel">
+        <div class="repo-toolbar reveal">
+          <div class="family-pills repo-filters" id="repo-filter" role="group" aria-label="按用途筛选 GitHub 项目"></div>
+          <span class="atlas-count" id="repo-count">19 个项目</span>
+        </div>
+        <div id="repo-grid" class="repo-grid"></div>
+        <p class="source-note">星标与最近更新时间来自 GitHub API（2026-12-17）。评分 = 业务适配 40 + 协同 30 + 追踪恢复 20 + 维护许可 10，是编者按本工具用途打的建议分；Top 3 的实测记录见 <a href="report.md">调研原文</a>。</p>
+      </div>
+
+      <div id="panel-global" role="tabpanel" aria-labelledby="tab-global" class="world-panel" hidden>
+        <div id="global-grid" class="global-grid"></div>
+        <p class="source-note">外链均为公开资源，在新标签页打开；本站与这些项目没有隶属关系。</p>
+      </div>
+    </section>
+
+    <!-- 验证室 -->
+    <section class="section" id="lab" aria-labelledby="lab-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">04 · 验证室</span>
+          <h2 id="lab-title">先看证据，<br><span class="soft">再决定信多少。</span></h2>
+        </div>
+        <p>这里只对一件事做过模拟验证：「保底」能不能化解推运带来的 RNG 抱怨。其余规则仍是等待试玩的推断。</p>
+      </div>
+
+      <div class="lab-grid">
+        <article class="lab-chart card reveal">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">boardgame.io · 500 局 vs 500 局</span>
+              <h3>加保底之后，平均分涨了 25%</h3>
+            </div>
+            <span class="live-pill neutral">纯模拟</span>
+          </div>
+          <div class="chart" role="img" aria-label="无保底与有保底各 500 局的模拟对比：平均得分 26.25 对 32.80，平均爆牌 6.01 对 5.03，零分局 3 对 0。">
+            <div class="chart-row">
+              <div class="chart-label"><b>平均得分</b><span>越高越好</span></div>
+              <div class="chart-bars">
+                <div class="bar-line"><span class="bar-name">无保底</span><div class="bar-track"><i class="bar bar-none" style="--v:65.6%"></i></div><b>26.25</b></div>
+                <div class="bar-line"><span class="bar-name">有保底</span><div class="bar-track"><i class="bar bar-yes" style="--v:82%"></i></div><b>32.80</b></div>
+              </div>
+              <span class="delta delta-up">+6.55</span>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><b>平均爆牌次数</b><span>越低越好</span></div>
+              <div class="chart-bars">
+                <div class="bar-line"><span class="bar-name">无保底</span><div class="bar-track"><i class="bar bar-none" style="--v:75.1%"></i></div><b>6.01</b></div>
+                <div class="bar-line"><span class="bar-name">有保底</span><div class="bar-track"><i class="bar bar-yes" style="--v:62.9%"></i></div><b>5.03</b></div>
+              </div>
+              <span class="delta delta-down">−0.98</span>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><b>零分局数</b><span>共 500 局</span></div>
+              <div class="chart-bars">
+                <div class="bar-line"><span class="bar-name">无保底</span><div class="bar-track"><i class="bar bar-none" style="--v:60%"></i></div><b>3</b></div>
+                <div class="bar-line"><span class="bar-name">有保底</span><div class="bar-track"><i class="bar bar-yes" style="--v:0%"></i></div><b>0</b></div>
+              </div>
+              <span class="delta delta-down">−3</span>
+            </div>
+          </div>
+          <div class="chart-stats">
+            <div><span>总样本</span><b>1,000 局</b></div>
+            <div><span>正常结束</span><b>100%</b></div>
+            <div><span>改善指标</span><b>3 / 3</b></div>
+          </div>
+          <p class="chart-note">同一套「推运」规则：每抽 25% 爆牌，攒到 6 分落袋，10 轮结束。种子 1000–1499。数值为规则模拟示例，不代表真人感受。</p>
+        </article>
+
+        <article class="lab-steps card reveal" style="--d:100ms">
+          <span class="card-kicker">怎么用</span>
+          <h3>15 分钟，从点子到可试玩的纸面原型</h3>
+          <ol class="steps">
+            <li><span>01</span><div><b>拼 3–6 个机制</b><p>先确保有「循环」和「时长」，再补反馈与失败恢复。</p></div></li>
+            <li><span>02</span><div><b>先把冲突化解掉</b><p>未化解的冲突清零之前，不要急着写代码。</p></div></li>
+            <li><span>03</span><div><b>用 3 个问题做纸面试玩</b><p>玩家能说出下一局想试什么吗？失败后想立刻再来吗？第 3 局的决定变了吗？</p></div></li>
+          </ol>
+        </article>
+
+        <article class="lab-limits card reveal" style="--d:160ms">
+          <span class="card-kicker">使用边界</span>
+          <h3>它擅长排坑，不替你判断好不好玩。</h3>
+          <ul class="limits-list">
+            <li><span class="limit-ico ok">✓</span><p><b>可以信：</b>机制之间的 20 条配对关系与 7 类抱怨化解表，全部公开在 <code>lib/mech-core.js</code>，欢迎改。</p></li>
+            <li><span class="limit-ico warn">!</span><p><b>需要试玩：</b>36 个机制和评分权重来自公开设计讨论的抽象整理，是编者推断，不是定律。</p></li>
+            <li><span class="limit-ico no">×</span><p><b>不适合：</b>叙事驱动、靠美术或氛围取胜的作品；也不包含任何具体游戏的素材、角色或完整设计。</p></li>
+          </ul>
+        </article>
+
+        <article class="lab-refs card reveal" style="--d:220ms">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">制作参考</span>
+              <h3>把 GitHub 上成熟的设计约束，落到一张机制图谱里。</h3>
+            </div>
+            <a class="text-btn" href="docs/design-references.md">50 个参考项目 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="ref-chips">
+            <span class="ref-chip"><b>Apple HIG</b> 层级与触控</span>
+            <span class="ref-chip"><b>shadcn/ui</b> 可组合组件</span>
+            <span class="ref-chip"><b>Radix</b> 无障碍原语</span>
+            <span class="ref-chip"><b>IBM Carbon</b> 8pt 网格</span>
+            <span class="ref-chip"><b>GitHub Primer</b> 语义色与焦点态</span>
+            <span class="ref-chip"><b>Tailwind</b> 设计令牌</span>
+            <span class="ref-chip"><b>Motion</b> 克制的状态过渡</span>
+            <span class="ref-chip"><b>Lucide</b> 一致的线条图标</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="3" y="3" width="13" height="13" rx="4" fill="#ff7a66"/><rect x="20" y="3" width="13" height="13" rx="4" fill="#5eead4"/><rect x="3" y="20" width="13" height="13" rx="4" fill="#f5c451"/><rect x="20" y="20" width="13" height="13" rx="4" fill="#c4b5fd"/></svg></span>
+          <div><strong>机制周期表</strong><span>独立游戏通用机制与原创组合</span></div>
+        </div>
+        <nav class="footer-links" aria-label="页脚链接">
+          <a href="report.md">完整调研</a>
+          <a href="README.md">README</a>
+          <a href="docs/design-references.md">设计参考</a>
+          <a href="iterations/ROUND_LOG.md">迭代记录</a>
+          <a href="https://github.com/wulinjun007/chat-04-indie-mechanic-table" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+      </div>
+      <p class="footer-fine">代码 MIT 许可 · 机制为抽象整理，不含任何游戏素材、角色或完整设计 · 评分权重与阈值均为建议值 · 页面零外部请求</p>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="lib/mech-core.js"></script>
 <script src="app.js"></script>
 </body>

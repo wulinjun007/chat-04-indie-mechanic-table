@@ -1,6 +1,6 @@
 {
- "passed": 32,
- "total": 32,
+ "passed": 36,
+ "total": 36,
  "results": [
   {
    "name": "36 个机制、7 个家族、符号不重复",
@@ -156,13 +156,32 @@
    "info": null
   },
   {
-   "name": "3 张 AI 插图都已加载",
+   "name": "36 个机制图标已注入",
+   "pass": true,
+   "info": 36
+  },
+  {
+   "name": "世界图谱 19 个 GitHub 项目 + 12 个全球资源",
    "pass": true,
    "info": [
-    true,
-    true,
-    true
+    19,
+    12
    ]
+  },
+  {
+   "name": "化合物图跟随选择渲染 4 个节点",
+   "pass": true,
+   "info": 4
+  },
+  {
+   "name": "全球灵感标签可切换",
+   "pass": true,
+   "info": null
+  },
+  {
+   "name": "GitHub 项目按用途筛选（叙事 4 个）",
+   "pass": true,
+   "info": 4
   },
   {
    "name": "页面无脚本错误",
