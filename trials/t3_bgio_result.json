@@ -1,0 +1,16 @@
+{
+ "no_pity": {
+  "games": 500,
+  "finished": 500,
+  "avgScore": 26.25,
+  "avgBusts": 6.01,
+  "zeroScoreGames": 3
+ },
+ "with_pity": {
+  "games": 500,
+  "finished": 500,
+  "avgScore": 32.8,
+  "avgBusts": 5.03,
+  "zeroScoreGames": 0
+ }
+}

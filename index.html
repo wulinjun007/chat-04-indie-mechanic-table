@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机制周期表 · 独立游戏通用机制与原创组合</title>
+<meta name="description" content="36 个抽象游戏机制排成周期表，选几个就能看到需求覆盖、协同、冲突和玩家可能的抱怨，并导出一页设计简报。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#tool">跳到周期表</a>
+<header class="top">
+  <div class="plate-no">挂图 No.04</div>
+  <h1><span class="big">机制周期表</span><span class="en">PERIODIC TABLE OF INDIE GAME MECHANICS</span></h1>
+  <p class="lead">36 个通用机制，7 个家族。挑 1–6 个拼成一个「化合物」，看它覆盖哪些玩家需求、哪里会起冲突、玩家可能抱怨什么。</p>
+  <nav class="toc" aria-label="目录"><a href="#tool">周期表</a><a href="#s01">01 方案</a><a href="#s02">02 AI 思维</a><a href="#s03">03 仓库</a><a href="#s04">04 第一性</a><a href="#s06">06 放大</a><a href="#s07">07 风险</a><a href="#s08">08 模型</a><a href="#s09">09 去 AI 味</a><a href="#verify">10 验证</a></nav>
+</header>
+<main>
+<section id="tool" class="tool" aria-label="机制周期表工具">
+  <div class="tool-grid">
+    <div class="left">
+      <div class="controls">
+        <label>按需求高亮<select id="need-filter"></select></label>
+        <label>随机个数<select id="rand-size"><option>3</option><option selected>4</option><option>5</option></select></label>
+        <button type="button" id="btn-rand">随机配方</button>
+        <button type="button" id="btn-clear" class="ghost">清空</button>
+      </div>
+      <p class="swipe" aria-hidden="true">← 左右滑动，看全部 7 个家族 →</p>
+      <div id="ptable" class="ptable" tabindex="0" aria-label="机制周期表，可横向滚动"></div>
+      <p class="tpls">标准配方（用来对照，选全了会提示缺乏新颖性）：<button type="button" class="tpl" data-set="Rn,Dr,Mt,Pd">构筑类 roguelite</button><button type="button" class="tpl" data-set="Wv,Bn,Rc,Sh">幸存者类</button><button type="button" class="tpl" data-set="Dy,Bf,Ba,Cl">田园生活模拟</button><button type="button" class="tpl" data-set="Gx,Tm,Cp,Tr">类银河战士</button></p>
+    </div>
+    <div class="right">
+      <div class="compound">
+        <div class="formula" id="formula" aria-live="polite"></div>
+        <div class="meter" aria-label="评分"><span id="score">—</span><small>/100</small></div>
+      </div>
+      <p id="msg" class="msg" role="status"></p>
+      <div id="result" class="result" aria-live="polite"></div>
+      <div class="actions">
+        <label class="grow">配方名<input id="title" placeholder="给这个配方起个名字"></label>
+        <button type="button" id="btn-md">导出简报 .md</button><button type="button" id="btn-json">导出 .json</button><button type="button" id="btn-link" class="ghost">复制链接</button><button type="button" id="btn-save" class="ghost">收藏</button>
+      </div>
+      <h4 class="savedh">本机收藏</h4><ul id="saved" class="saved"></ul>
+    </div>
+  </div>
+</section>
+<section class="gallery" aria-label="插图">
+  <figure><img data-img="hero" alt="插图：复古实验室挂图样式的机制图标方阵（AI 生成）" width="960" height="270"><figcaption>挂图 A　机制图标方阵（<span class="ai">AI 生成</span>）</figcaption></figure>
+  <figure><img data-img="combo" alt="插图：骰子、循环箭头、爱心三块方砖用粗线连成分子（AI 生成）" width="960" height="720"><figcaption>挂图 B　三元素化合物示意（<span class="ai">AI 生成</span>）</figcaption></figure>
+  <figure><img data-img="bench" alt="插图：桌游设计工作台，纸卡、木块和软木板（AI 生成）" width="960" height="720"><figcaption>挂图 C　纸面原型工作台（<span class="ai">AI 生成</span>）</figcaption></figure>
+</section>
+<article class="doc">
+<blockquote>
+<p>来源对话：Grok「独立游戏机制研究与数据库构建」。用户要求研究 100 款独立游戏并抽象成机制组合数据库。Grok 回复里声称覆盖 100+ 款，但实际交付只描述了 10 个原型、15 个机制、10 类需求、5 个组合（附件 xlsx 本站拿不到）。本站不沿用「100 款」的说法：36 个机制和 20 条配对规则是编者按公开设计讨论抽象整理的（推断），不含任何游戏的素材、角色或完整设计。权重与阈值均为建议值。</p>
+</blockquote>
+<h2 id="s01">01 方案</h2>
+<h3>专家 4 问</h3>
+<ol>
+<li><strong>谁在什么时刻用？</strong> 独立开发者、game jam 参赛者、游戏设计学生，在开题 / 立项 / 写设计文档的第一个小时用：先拼出一个「机制配方」，再提前看到玩家会抱怨什么。</li>
+<li><strong>「100 款」是必要条件吗？</strong> 不是。对话的实际交付只有 10 个原型。对原创设计真正有用的是机制之间的关系：哪两个互相放大、哪两个互相打架、哪个能化解哪种抱怨。本站把这些关系写成 20 条规则 + 7 类化解表，可以直接算。</li>
+<li><strong>最容易出事的地方？</strong> 一是抄：把某款游戏的完整设计换皮。本站只存抽象机制和参照「类型」，不存具体游戏的设计。二是配方化：大家都拼同一套。本站内置 4 个「标准配方」，选中全套会提示「缺乏新颖性」。</li>
+<li><strong>怎么知道规则靠不靠谱？</strong> 规则要能被模拟或试玩证伪。t3 用 boardgame.io 跑了「推运 ± 保底」各 500 局：加保底后零分局 3 → 0，平均爆牌 6.01 → 5.03 次，平均得分 26.25 → 32.80（纯模拟，数值为示例）。这支持「保底化解 RNG 抱怨」这条规则，但不能代表真实玩家感受。</li>
+</ol>
+<h3>重写后的需求（①–⑤）</h3>
+<p>① <strong>买家和触发点</strong>：独立开发者、game jam 参赛者、游戏设计课程师生。触发点是「要在很短时间里定下核心玩法」。（推断）</p>
+<p>② <strong>MVP</strong>：本站。36 个机制按 7 个家族排成周期表；选 1–6 个得到「化合物」：需求覆盖、协同、冲突、可能的抱怨及是否已化解、缺口、评分、单局时长；随机配方（可按需求约束、可保留已选）；导出一页 Markdown 设计简报或 JSON；链接分享、本机收藏。</p>
+<p>③ <strong>定价阶梯（建议值）</strong>：网页免费；¥29 扩展包（100 条规则 + 可打印的机制卡）；¥199 game jam 工作坊套件（卡牌 + 引导流程）；¥2,000 / 次 立项机制评审。全部是建议值，未经市场验证。</p>
+<p>④ <strong>7 天验证</strong>：D1–2 由你本人在 2 个 game jam / 独立游戏社群发链接；D3 收集 10 个用户导出的配方；D4 挑 3 个做纸面原型；D5–6 用简报里的 3 个试玩问题记录结果，回头修规则；D7 看是否有人主动问扩展包。阈值（建议值）：10 个使用者里 ≥ 2 人问购买再继续。</p>
+<p>⑤ <strong>标题、展示结构、风险</strong>：标题「机制周期表」；首屏就是周期表和结果面板；最大风险是规则只是编者经验——每条规则都公开在 lib/mech-core.js 里，欢迎改。</p>
+<h2 id="s02">02 年薪四档的 AI 思维（推断）</h2>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>怎么用 AI 做这件事</th>
+<th>评估闭环</th>
+<th>对抗检查</th>
+<th>目标函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30–80w</td>
+<td>让 AI 列出 100 款游戏的机制</td>
+<td>人工看是否通顺</td>
+<td>问「这条出处在哪」</td>
+<td>条目数</td>
+</tr>
+<tr>
+<td>100–300w</td>
+<td>先定机制词表和关系类型，AI 只往结构里填，规则可执行</td>
+<td>每条规则配一个模拟或纸面试玩</td>
+<td>让另一个模型专门找「反例游戏」推翻规则</td>
+<td>被试玩证实的规则数</td>
+</tr>
+<tr>
+<td>500w–千万</td>
+<td>规则库接自动模拟（boardgame.io / OpenSpiel），生成配方后自动跑平衡测试</td>
+<td>上线游戏的留存与评论回流，校正规则权重</td>
+<td>刻意构造高分但不好玩的配方，查评分函数漏洞</td>
+<td>配方 → 原型 → 留存的命中率</td>
+</tr>
+<tr>
+<td>上亿</td>
+<td>行业级机制本体（类似 Ludii 的 ludeme），工具链都讲同一种语言</td>
+<td>跨工作室共享试玩数据</td>
+<td>版权与同质化审计</td>
+<td>行业原创度（推断，难量化）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s03">03 GitHub 仓库调研</h2>
+<p>核验方式：cursor-github connector 读取 getRepository / listCommits；许可证为 NOASSERTION 的另读 LICENSE 原文。调用包在 flock /tmp/sidebiz-github.lock 内串行、间隔 ≥1.1 s。核验时间 2026-12-17 下午（上海时间，精确时刻见 samples/raw-info.json 的 queriedAt，UTC）。</p>
+<p>评分：业务适配 40 / 协同 30 / 追踪恢复 20 / 维护许可 10。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>仓库</th>
+<th>★</th>
+<th>许可</th>
+<th>最新提交</th>
+<th>适配</th>
+<th>协同</th>
+<th>追踪</th>
+<th>维护</th>
+<th>总分</th>
+<th>状态</th>
+<th>可借机制</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="https://github.com/boardgameio/boardgame.io">boardgameio/boardgame.io</a></td>
+<td>12,513</td>
+<td>MIT</td>
+<td>47adef2 2026-10-26</td>
+<td>30</td>
+<td>24</td>
+<td>16</td>
+<td>8</td>
+<td><strong>78</strong></td>
+<td>实测通过</td>
+<td>规则写成纯函数 moves + endIf，可无界面批量模拟</td>
+<td>t3：推运 ± 保底各 500 局，全部正常结束</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="https://github.com/ncase/loopy">ncase/loopy</a></td>
+<td>1,800</td>
+<td>CC0-1.0</td>
+<td>2d8e13f 2019-04-17</td>
+<td>32</td>
+<td>24</td>
+<td>14</td>
+<td>6</td>
+<td><strong>76</strong></td>
+<td>实测通过</td>
+<td>画因果回路图并模拟正 / 负反馈</td>
+<td>t3：Chromium 打开 v1.1，2 个画布、0 脚本错误；最近提交 2019-04，CC0</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://github.com/Ludeme/Ludii">Ludeme/Ludii</a></td>
+<td>176</td>
+<td>CC BY-NC-ND 4.0（读 LICENSE 原文）</td>
+<td>8ba6708 2025-02-21</td>
+<td>36</td>
+<td>22</td>
+<td>12</td>
+<td>3</td>
+<td><strong>73</strong></td>
+<td>实测受限</td>
+<td>把规则拆成 ludeme 原子，用语法组合出上千种游戏</td>
+<td>本机无 Java，未运行；CC BY-NC-ND，只借思路</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://github.com/google-deepmind/open_spiel">google-deepmind/open_spiel</a></td>
+<td>5,670</td>
+<td>Apache-2.0</td>
+<td>4956843 2026-11-13</td>
+<td>24</td>
+<td>22</td>
+<td>16</td>
+<td>9</td>
+<td><strong>71</strong></td>
+<td>源码或文档可见</td>
+<td>自对弈 AI 评估规则平衡</td>
+<td>规则复杂时可替代手写模拟</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://github.com/increpare/PuzzleScript">increpare/PuzzleScript</a></td>
+<td>1,123</td>
+<td>MIT</td>
+<td>8abf7da 2026-12-08</td>
+<td>26</td>
+<td>20</td>
+<td>12</td>
+<td>8</td>
+<td><strong>66</strong></td>
+<td>源码或文档可见</td>
+<td>规则即重写语法，几十行定义一个解谜游戏</td>
+<td>「机制可文本化」的好例子</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://github.com/YarnSpinnerTool/YarnSpinner">YarnSpinnerTool/YarnSpinner</a></td>
+<td>2,897</td>
+<td>MIT</td>
+<td>c62bb45 2026-12-15</td>
+<td>20</td>
+<td>22</td>
+<td>14</td>
+<td>10</td>
+<td><strong>66</strong></td>
+<td>源码或文档可见</td>
+<td>对话树脚本语言</td>
+<td>「失败推进叙事」可用它落地</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="https://github.com/ondras/rot.js">ondras/rot.js</a></td>
+<td>2,740</td>
+<td>BSD-3-Clause</td>
+<td>46782e2 2024-11-13</td>
+<td>22</td>
+<td>22</td>
+<td>14</td>
+<td>7</td>
+<td><strong>65</strong></td>
+<td>源码或文档可见</td>
+<td>可设种子的随机数 + 地牢生成</td>
+<td>t3 模拟用它做可复现随机</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="https://github.com/inkle/ink">inkle/ink</a></td>
+<td>5,147</td>
+<td>MIT</td>
+<td>4011b8c 2026-11-16</td>
+<td>20</td>
+<td>22</td>
+<td>14</td>
+<td>9</td>
+<td><strong>65</strong></td>
+<td>源码或文档可见</td>
+<td>分支叙事脚本语言</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="https://github.com/godotengine/godot">godotengine/godot</a></td>
+<td>122,303</td>
+<td>MIT</td>
+<td>d7d1032 2026-12-17</td>
+<td>18</td>
+<td>22</td>
+<td>14</td>
+<td>10</td>
+<td><strong>64</strong></td>
+<td>源码或文档可见</td>
+<td>开源引擎，原型到发行</td>
+<td>配方验证后的实现载体</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="https://github.com/phaserjs/phaser">phaserjs/phaser</a></td>
+<td>41,081</td>
+<td>MIT</td>
+<td>f23171b 2026-12-10</td>
+<td>16</td>
+<td>22</td>
+<td>14</td>
+<td>10</td>
+<td><strong>62</strong></td>
+<td>源码或文档可见</td>
+<td>网页 2D 引擎</td>
+<td>适合 game jam 快速原型</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="https://github.com/nesbox/TIC-80">nesbox/TIC-80</a></td>
+<td>6,244</td>
+<td>MIT</td>
+<td>3f80fb3 2026-12-13</td>
+<td>18</td>
+<td>20</td>
+<td>12</td>
+<td>10</td>
+<td><strong>60</strong></td>
+<td>源码或文档可见</td>
+<td>幻想主机：限制分辨率和代码量逼出小而完整的原型</td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="https://github.com/klembot/twinejs">klembot/twinejs</a></td>
+<td>2,989</td>
+<td>GPL-3.0</td>
+<td>4edcbe6 2026-12-06</td>
+<td>18</td>
+<td>20</td>
+<td>12</td>
+<td>8</td>
+<td><strong>58</strong></td>
+<td>源码或文档可见</td>
+<td>可视化分支叙事</td>
+<td>GPL-3.0</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="https://github.com/bevyengine/bevy">bevyengine/bevy</a></td>
+<td>50,536</td>
+<td>Apache-2.0</td>
+<td>277894e 2026-12-17</td>
+<td>14</td>
+<td>20</td>
+<td>14</td>
+<td>10</td>
+<td><strong>58</strong></td>
+<td>源码或文档可见</td>
+<td>ECS：机制即组件 + 系统</td>
+<td>ECS 思路与「机制可组合」相通</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="https://github.com/mxgmn/WaveFunctionCollapse">mxgmn/WaveFunctionCollapse</a></td>
+<td>25,614</td>
+<td>MIT（读 LICENSE 原文）</td>
+<td>de7d22e 2026-03-22</td>
+<td>22</td>
+<td>18</td>
+<td>10</td>
+<td>7</td>
+<td><strong>57</strong></td>
+<td>源码或文档可见</td>
+<td>按局部约束生成关卡</td>
+<td>单局重开类的内容生成</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="https://github.com/deepnight/ldtk">deepnight/ldtk</a></td>
+<td>5,186</td>
+<td>MIT</td>
+<td>2b7b551 2026-10-06</td>
+<td>16</td>
+<td>20</td>
+<td>12</td>
+<td>9</td>
+<td><strong>57</strong></td>
+<td>源码或文档可见</td>
+<td>关卡编辑器，实体带自定义字段</td>
+<td></td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="https://github.com/munificent/game-programming-patterns">munificent/game-programming-patterns</a></td>
+<td>4,591</td>
+<td>书稿与代码分开授权（读 LICENSE 原文）</td>
+<td>898b1f2 2021-06-10</td>
+<td>26</td>
+<td>16</td>
+<td>8</td>
+<td>5</td>
+<td><strong>55</strong></td>
+<td>源码或文档可见</td>
+<td>状态机、命令、观察者等游戏编程模式</td>
+<td>书稿与代码分开授权；最近提交 2021-06</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="https://github.com/mapeditor/tiled">mapeditor/tiled</a></td>
+<td>13,169</td>
+<td>GPL-2.0 应用 + BSD libtiled 等多许可（读 COPYING 原文）</td>
+<td>e165dd4 2026-12-04</td>
+<td>14</td>
+<td>20</td>
+<td>12</td>
+<td>9</td>
+<td><strong>55</strong></td>
+<td>源码或文档可见</td>
+<td>通用瓦片地图编辑器</td>
+<td></td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="https://github.com/love2d/love">love2d/love</a></td>
+<td>9,081</td>
+<td>zlib（主体）+ 第三方库各自许可（读 license.txt 原文）</td>
+<td>e2f39d9 2026-12-16</td>
+<td>14</td>
+<td>20</td>
+<td>12</td>
+<td>8</td>
+<td><strong>54</strong></td>
+<td>源码或文档可见</td>
+<td>Lua 2D 框架，原型极快</td>
+<td></td>
+</tr>
+<tr>
+<td>19</td>
+<td><a href="https://github.com/le-doux/bitsy">le-doux/bitsy</a>（已归档）</td>
+<td>1,066</td>
+<td>MIT</td>
+<td>ee412fa 2026-07-22</td>
+<td>18</td>
+<td>18</td>
+<td>8</td>
+<td>3</td>
+<td><strong>47</strong></td>
+<td>源码或文档可见</td>
+<td>极简叙事小游戏编辑器</td>
+<td>已归档</td>
+</tr>
+</tbody>
+</table>
+<p>每仓一张中文 SVG：<a href="media/repos/01.svg">01</a>、<a href="media/repos/02.svg">02</a>、<a href="media/repos/03.svg">03</a>、<a href="media/repos/04.svg">04</a>、<a href="media/repos/05.svg">05</a>、<a href="media/repos/06.svg">06</a>、<a href="media/repos/07.svg">07</a>、<a href="media/repos/08.svg">08</a>、<a href="media/repos/09.svg">09</a>、<a href="media/repos/10.svg">10</a>、<a href="media/repos/11.svg">11</a>、<a href="media/repos/12.svg">12</a>、<a href="media/repos/13.svg">13</a>、<a href="media/repos/14.svg">14</a>、<a href="media/repos/15.svg">15</a>、<a href="media/repos/16.svg">16</a>、<a href="media/repos/17.svg">17</a>、<a href="media/repos/18.svg">18</a>、<a href="media/repos/19.svg">19</a></p>
+<p><figure class="fig"><img alt="三分支图：正常、超时、人工退回" src="media/branches.svg" width="680" height="470" loading="lazy"><figcaption>一个配方从拼出到定稿的三条分支（SVG 示意图）</figcaption></figure></p>
+<details class="rcards"><summary>展开 19 张仓库评分卡（SVG）</summary><div class="rgrid"><figure><img src="media/repos/01.svg" alt="boardgameio/boardgame.io 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/02.svg" alt="ncase/loopy 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/03.svg" alt="Ludeme/Ludii 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/04.svg" alt="google-deepmind/open_spiel 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/05.svg" alt="increpare/PuzzleScript 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/06.svg" alt="YarnSpinnerTool/YarnSpinner 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/07.svg" alt="ondras/rot.js 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/08.svg" alt="inkle/ink 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/09.svg" alt="godotengine/godot 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/10.svg" alt="phaserjs/phaser 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/11.svg" alt="nesbox/TIC-80 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/12.svg" alt="klembot/twinejs 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/13.svg" alt="bevyengine/bevy 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/14.svg" alt="mxgmn/WaveFunctionCollapse 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/15.svg" alt="deepnight/ldtk 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/16.svg" alt="munificent/game-programming-patterns 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/17.svg" alt="mapeditor/tiled 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/18.svg" alt="love2d/love 评分卡" width="560" height="260" loading="lazy"></figure><figure><img src="media/repos/19.svg" alt="le-doux/bitsy 评分卡" width="560" height="260" loading="lazy"></figure></div></details><h3>Top 3 实测</h3>
+<ol>
+<li><strong>boardgame.io — 实测通过</strong>。命令：cd trials &amp;&amp; npm i boardgame.io rot-js &amp;&amp; node t3_bgio.mjs。同一个「推运」机制（每抽 25% 爆牌，攒到 6 分落袋，10 轮结束），无保底 vs 有保底（连爆 2 次后下一抽必不爆），各 500 局，种子 1000–1499：平均得分 26.25 → 32.80；平均爆牌 6.01 → 5.03 次；零分局 3 → 0。纯模拟，数值为示例。</li>
+<li><strong>ncase/loopy — 实测通过</strong>。命令：git clone --depth 1 https://github.com/ncase/loopy.git &amp;&amp; cd loopy &amp;&amp; python3 -m http.server 8734，然后 node trials/t3_loopy.mjs。Chromium 打开 v1.1：标题「LOOPY (v1.1)」，2 个画布，脚本错误 0 个。截图 trials/t3_loopy.png。</li>
+<li><strong>Ludeme/Ludii — 实测受限</strong>。原因：这台机器没有 Java 运行环境。可复制命令（在有 Java 17+ 的电脑上）：java -version；从 https://ludii.games/download.php 下载 Ludii-1.3.x.jar；java -jar Ludii-1.3.x.jar。许可 CC BY-NC-ND 4.0，只借「ludeme 原子 + 语法组合」的思路，不复制代码或游戏定义。</li>
+</ol>
+<h3>最值得移植的机制</h3>
+<p><strong>Ludii 的 ludeme：把规则拆成可组合的原子，再用语法拼起来。</strong> 本站 36 个元素就是一个极简版 ludeme 词表，配对规则是它们之间的「化学反应」。下一步可以给每个元素写成 boardgame.io 的 move 片段，让任意配方自动生成一个可模拟的最小游戏——这正是 t3 用推运 ± 保底验证过的做法。</p>
+<p>第二个：<strong>loopy 的因果回路图</strong>。每个配方的「核心循环一句话」可以画成正反馈 / 负反馈回路，看出哪里会失控（例如数字爆发 + 波次生存的后期膨胀）。</p>
+<h2 id="s04">04 第一性原理 7 问</h2>
+<ol>
+<li><strong>玩家到底在消费什么？</strong> 一连串有意义的决定和它们的反馈，不是素材。</li>
+<li><strong>机制是什么？</strong> 一条「玩家做 X → 系统回应 Y」的规则。规则可以抽象、可以组合，素材和角色不行。</li>
+<li><strong>为什么组合比单个机制重要？</strong> 玩家抱怨几乎都来自组合：永久死亡本身不讨厌，配上一小时的长局才讨厌。</li>
+<li><strong>原创从哪里来？</strong> 来自少见的组合和对冲突的新解法，而不是全新的单个机制。</li>
+<li><strong>怎么在做之前知道好不好玩？</strong> 不能完全知道；能做的是提前排掉已知的坑，再用最便宜的原型（纸面 / 模拟）验证。</li>
+<li><strong>什么可以自动化？</strong> 冲突检查、抱怨预判、查重、简报生成（本站已做）；「好不好玩」不能。</li>
+<li><strong>什么时候这个工具没用？</strong> 叙事驱动、靠美术和氛围取胜的作品，机制配方不是主要矛盾。</li>
+</ol>
+<p><strong>结论行动</strong>：先用本站拼 3 个不撞标准配方、冲突全部化解的组合；每个组合用导出简报里的 3 个试玩问题做一次纸面试玩；把试玩里推翻的规则改回 lib/mech-core.js。规则被试玩证实之前，一律视为推断。</p>
+<h2 id="s05">05 网站与工具</h2>
+<ul>
+<li>页面：本站首页。交互工具在 #tool：机制周期表 + 化合物面板 + 随机配方 + 简报导出 + 链接分享 + 本机收藏。</li>
+<li>计算核心：lib/mech-core.js（零依赖，36 机制 / 10 需求 / 20 规则 / 4 标准配方）。</li>
+<li>视觉：「实验室挂图·元素周期表」——奶油卡纸、墨黑粗框、砖红 / 青绿 / 芥末 / 橄榄等家族色块、等宽元素符号。</li>
+<li>插图 3 张为 AI 生成（media/*-ai.jpg，页面内嵌压缩版 assets/img-data.js），每张都标了「AI 生成」。</li>
+</ul>
+<h2 id="s06">06 100 倍放大（只分析，不改代码）</h2>
+<table>
+<thead>
+<tr>
+<th>放大方向</th>
+<th>现在</th>
+<th>100 倍时的样子</th>
+<th>卡点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机制数</td>
+<td>36 个</td>
+<td>3,600 个，分层（原子 / 复合）</td>
+<td>词表一大就会同义重复，需要本体管理</td>
+</tr>
+<tr>
+<td>规则数</td>
+<td>20 条</td>
+<td>2,000 条，带证据（模拟 / 试玩 / 评论）</td>
+<td>每条规则要有证伪方式，人工成本高</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>1 个模拟（推运 ± 保底）</td>
+<td>每个配方自动生成可模拟的最小游戏</td>
+<td>大多数机制（叙事、手感）无法模拟</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>编者经验</td>
+<td>接 Steam 评论主题聚类，抱怨映射回机制</td>
+<td>评论抓取要守平台条款与限速</td>
+</tr>
+<tr>
+<td>协作</td>
+<td>单人本机收藏</td>
+<td>团队共享配方、评审打分</td>
+<td>账号与存储</td>
+</tr>
+<tr>
+<td>教学</td>
+<td>一页简报</td>
+<td>课程 / jam 工作坊卡牌</td>
+<td>需要实体印刷与授权说明</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s07">07 20 项风险（对照 HMI 主线）</h2>
+<p>主线是游戏交互 → 汽车 HMI / 智能座舱。这个方向与主线的关系：「反馈、心流、失败恢复、难度自适应」可迁移到座舱交互设计；但游戏化奖励不能直接搬进驾驶场景。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险</th>
+<th>对 HMI 主线的影响</th>
+<th>应对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>规则只是编者经验</td>
+<td>误导设计判断</td>
+<td>全部标推断，规则公开可改</td>
+</tr>
+<tr>
+<td>2</td>
+<td>「100 款」说法无法核实</td>
+<td>可信度</td>
+<td>本站不沿用该说法</td>
+</tr>
+<tr>
+<td>3</td>
+<td>被当成换皮工具</td>
+<td>版权</td>
+<td>只存抽象机制与类型</td>
+</tr>
+<tr>
+<td>4</td>
+<td>配方同质化</td>
+<td>原创度</td>
+<td>标准配方查重</td>
+</tr>
+<tr>
+<td>5</td>
+<td>时间挤占 HMI 作品集</td>
+<td>拖慢主线</td>
+<td>每周上限 3 小时（建议值）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>游戏化奖励搬进座舱</td>
+<td>驾驶分心，安全风险</td>
+<td>只迁移「反馈 / 失败恢复」思路，不迁移奖励</td>
+</tr>
+<tr>
+<td>7</td>
+<td>面试官认为与 HMI 无关</td>
+<td>作品集失焦</td>
+<td>讲成「系统化交互规则建模」</td>
+</tr>
+<tr>
+<td>8</td>
+<td>评分函数被当真</td>
+<td>错误决策</td>
+<td>页面写明权重是建议值</td>
+</tr>
+<tr>
+<td>9</td>
+<td>模拟结论外推到真人</td>
+<td>错误决策</td>
+<td>t3 明确写「纯模拟」</td>
+</tr>
+<tr>
+<td>10</td>
+<td>参照类型名涉及商标</td>
+<td>法务</td>
+<td>只写类型，不写游戏名</td>
+</tr>
+<tr>
+<td>11</td>
+<td>本机收藏丢失</td>
+<td>用户损失</td>
+<td>导出 Markdown / JSON</td>
+</tr>
+<tr>
+<td>12</td>
+<td>链接分享被改写</td>
+<td>打不开</td>
+<td>哈希只含元素符号，解析时过滤非法值</td>
+</tr>
+<tr>
+<td>13</td>
+<td>随机配方不可复现</td>
+<td>难讨论</td>
+<td>记录种子</td>
+</tr>
+<tr>
+<td>14</td>
+<td>规则冲突检测漏报</td>
+<td>误导</td>
+<td>试玩回填</td>
+</tr>
+<tr>
+<td>15</td>
+<td>色块依赖颜色区分家族</td>
+<td>色弱用户</td>
+<td>家族名文字标注 + 列标题</td>
+</tr>
+<tr>
+<td>16</td>
+<td>移动端表格太宽</td>
+<td>不可用</td>
+<td>7 列在窄屏横向滚动（t5 检查页面不溢出）</td>
+</tr>
+<tr>
+<td>17</td>
+<td>依赖外部 CDN</td>
+<td>打不开</td>
+<td>零外部请求</td>
+</tr>
+<tr>
+<td>18</td>
+<td>被 AI 批量复制</td>
+<td>价值稀释</td>
+<td>价值在规则迭代与试玩数据</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Ludii 许可为非商业</td>
+<td>不能直接用其代码</td>
+<td>只借思路</td>
+</tr>
+<tr>
+<td>20</td>
+<td>座舱里的「难度自适应」涉及驾驶员状态数据</td>
+<td>隐私与合规</td>
+<td>主线里另行评估</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s08">08 心智模型</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>模型</th>
+<th>在这件事上的用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>组合爆炸</td>
+<td>36 选 4 有 58,905 种，工具的价值是剪枝</td>
+</tr>
+<tr>
+<td>2</td>
+<td>化学反应类比</td>
+<td>机制 = 元素，组合 = 化合物，冲突 = 不稳定</td>
+</tr>
+<tr>
+<td>3</td>
+<td>反馈回路</td>
+<td>正反馈让人上头也让后期失控</td>
+</tr>
+<tr>
+<td>4</td>
+<td>心流通道</td>
+<td>难度与能力同步上升</td>
+</tr>
+<tr>
+<td>5</td>
+<td>损失厌恶</td>
+<td>永久死亡 + 长局的挫败感被放大</td>
+</tr>
+<tr>
+<td>6</td>
+<td>可变奖励</td>
+<td>惊喜来自不确定，但要有保底</td>
+</tr>
+<tr>
+<td>7</td>
+<td>沉没成本</td>
+<td>元进度让玩家愿意再来</td>
+</tr>
+<tr>
+<td>8</td>
+<td>认知负荷</td>
+<td>连锁加成多了就信息过载</td>
+</tr>
+<tr>
+<td>9</td>
+<td>最小可行原型</td>
+<td>纸面先于代码</td>
+</tr>
+<tr>
+<td>10</td>
+<td>可证伪性</td>
+<td>规则要能被试玩推翻</td>
+</tr>
+<tr>
+<td>11</td>
+<td>第一性原理</td>
+<td>拆到「玩家做 X → 系统回应 Y」</td>
+</tr>
+<tr>
+<td>12</td>
+<td>逆向思维</td>
+<td>先问「玩家会在哪一刻关掉游戏」</td>
+</tr>
+<tr>
+<td>13</td>
+<td>约束激发创意</td>
+<td>每家族最多 2 个，逼出新组合</td>
+</tr>
+<tr>
+<td>14</td>
+<td>帕累托</td>
+<td>少数冲突造成大部分抱怨</td>
+</tr>
+<tr>
+<td>15</td>
+<td>古德哈特定律</td>
+<td>评分高 ≠ 好玩</td>
+</tr>
+<tr>
+<td>16</td>
+<td>二阶效应</td>
+<td>离线收益降低在线动力</td>
+</tr>
+<tr>
+<td>17</td>
+<td>地图不是疆域</td>
+<td>机制表不是游戏本身</td>
+</tr>
+<tr>
+<td>18</td>
+<td>复利</td>
+<td>规则每次试玩修正一次就更准</td>
+</tr>
+<tr>
+<td>19</td>
+<td>冗余与容错</td>
+<td>检查点、撤销是失败的保险</td>
+</tr>
+<tr>
+<td>20</td>
+<td>信号与噪声</td>
+<td>评论里的抱怨要聚类后才是信号</td>
+</tr>
+</tbody>
+</table>
+<p>额外模型：<strong>MDA 框架</strong>（机制 → 动态 → 美学，本站只管第一层，动态和美学要试玩）；<strong>损失 / 收益框架</strong>（同一失败，叫「死亡」还是「回到营地」感受不同）；<strong>有意义的选择</strong>（选项之间要有取舍，三选一里若有明显最优就不是决策）。</p>
+<h2 id="s09">09 5 轮去 AI 味</h2>
+<p>详见 iterations/ROUND_LOG.md。</p>
+<ul>
+<li>R1：芥末色家族的白字、表格里的砖红链接对比度不够</li>
+<li>R2：手机上整页横向溢出到 578px</li>
+<li>R3：手机上看不出周期表还能往右滑</li>
+<li>R4：挂图 A 每一列是同一个图标重复 4 遍</li>
+<li>R5：手机上英文副标题单独挂一个「MECHANICS」，目录最后一项独占一整行</li>
+</ul>
+<h2 id="verify">10 验证</h2>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t1 规则核心 + 页面端到端（本地 Chromium）</td>
+<td>32/32</td>
+<td>trials/t1_result.json</td>
+</tr>
+<tr>
+<td>t3 Top 3 实测</td>
+<td>boardgame.io 实测通过 / loopy 实测通过 / Ludii 实测受限</td>
+<td>trials/t3_bgio_result.json、trials/t3_loopy_result.json</td>
+</tr>
+<tr>
+<td>t5 页面检查（本地）：axe WCAG 2.1 AA 违规 0；390px 横向溢出 无（390）；脚本错误 0；对外请求 0</td>
+<td>通过</td>
+<td>trials/t5_result.json</td>
+</tr>
+</tbody>
+</table>
+<h2>需要你本人确认</h2>
+<ul>
+<li>36 个机制与 20 条规则是编者整理（推断），是否按你的游戏经验改一遍</li>
+<li>是否在 game jam / 独立游戏社群发链接做 7 天验证（发布由你本人操作）</li>
+<li>定价阶梯全部是建议值</li>
+<li>Ludii 若要实测，需要在有 Java 的电脑上运行（命令见 Top 3）</li>
+</ul>
+</article>
+</main>
+<footer class="foot"><p>代码 MIT 许可。机制为抽象整理，不含任何游戏素材、角色或完整设计。<a href="report.md">report.md</a> · <a href="iterations/ROUND_LOG.md">ROUND_LOG</a> · <a href="https://github.com/wulinjun007/chat-04-indie-mechanic-table">GitHub</a></p></footer>
+<script src="assets/img-data.js"></script>
+<script>document.querySelectorAll('img[data-img]').forEach(function(i){var s=window.IMG&&window.IMG[i.dataset.img];if(s)i.src=s;});</script>
+<script src="lib/mech-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
